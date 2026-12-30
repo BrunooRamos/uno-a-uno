@@ -129,7 +129,9 @@ describe("reservar en una agenda abierta", () => {
 describe("la agenda con Google", () => {
   it("pide solo ocupado o libre, con un permiso que se pueda guardar", () => {
     const q = new URL(pedirAGoogle("agenda", "https://sitio.test", "ana@prueba.test").url).searchParams;
-    expect([q.get("scope"), q.get("access_type"), q.get("prompt"), q.get("login_hint")]).toEqual([`openid email ${OCUPADO}`, "offline", "consent", "ana@prueba.test"]);
+    expect([q.get("scope"), q.get("access_type"), q.get("prompt"), q.get("login_hint")]).toEqual([OCUPADO, "offline", "consent", "ana@prueba.test"]);
+    // Sin mail, además pregunta cuál es: ahí llegan las reservas.
+    expect(new URL(pedirAGoogle("agenda", "https://sitio.test").url).searchParams.get("scope")).toBe(`openid email ${OCUPADO}`);
   });
   it("el permiso se guarda cifrado", async () => {
     const p = await conAgenda(await persona(), true);

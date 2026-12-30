@@ -4,7 +4,7 @@ import { BotonGoogle } from "@/componentes/google";
 import { useFormulario } from "@/componentes/use-formulario";
 import { entrar } from "./acciones";
 
-export function Entrar({ codigo, google, aviso }: { codigo: string; google: boolean; aviso?: string }) {
+export function Entrar({ codigo, google, calendario, aviso }: { codigo: string; google: boolean; calendario: boolean; aviso?: string }) {
   const { estado, enviando, formulario } = useFormulario(entrar);
   const pedir = !codigo || Boolean(estado.error);
   return (
@@ -24,6 +24,7 @@ export function Entrar({ codigo, google, aviso }: { codigo: string; google: bool
         <>
           {/* Quien ya cargó sus datos vuelve con Google y no necesita el código. */}
           <BotonGoogle name="con" value="google" formNoValidate disabled={enviando}>Continuar con Google</BotonGoogle>
+          {calendario && <p className="ayuda">La primera vez te pide ver qué horarios tenés ocupados, nunca con qué, para que te reserven cuando podés. Es opcional.</p>}
           <button className="enlace" disabled={enviando}>Entrar sin Google</button>
         </>
       ) : (

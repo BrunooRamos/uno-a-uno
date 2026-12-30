@@ -54,11 +54,11 @@ let tema, llego;
 const PASOS = [
   { titulo: "Mirá la portada", texto: "Tocá una columna. La altura es cuánta gente ofrece ese tema.",
     hecho: (l, d) => { const t = d.querySelector(".cuantos h2")?.textContent; tema ??= t; return l.pathname !== "/" || Boolean(t && t !== tema); } },
-  { titulo: "Entrá con Google", texto: "Tocá «Continuar con Google» y seguí con la cuenta de prueba.",
+  { titulo: "Entrá con Google", texto: "Tocá «Continuar con Google», seguí con la cuenta de prueba y dale permiso al calendario. Son dos toques.",
     hecho: (l) => /^\/(como-funciona|yo|gente|eventos|reuniones)/.test(l.pathname) },
   { titulo: "Leé cómo funciona", texto: "Son tres pantallas: para qué es, qué se pide y quién lo ve. Aparecen solo la primera vez, y después quedan en Yo.",
     hecho: (l) => /^\/(yo|gente|eventos|reuniones)/.test(l.pathname) },
-  { titulo: "Cargá lo que falta", texto: "El nombre y el mail ya vienen de Google. El resto lo inventás: son cinco pantallas cortas.",
+  { titulo: "Cargá lo que falta", texto: "El nombre y el mail ya vienen de Google. El resto lo inventás: son seis pantallas cortas. En una decidís si te pueden reservar.",
     hecho: (l) => /^\/(eventos|gente|reuniones)/.test(l.pathname) },
   { titulo: "Traé tus eventos", texto: "En Eventos, tocá «Traerlos de Google Calendar». El calendario de prueba tiene dos eventos de la agenda y una cita con el dentista: trae los dos primeros y al dentista no lo toca.", a: "/eventos",
     hecho: (l, d) => /traidos=[1-9]/.test(l.search) && Boolean(d.querySelector(".evento")) },
@@ -80,8 +80,8 @@ const PASOS = [
       llego ||= falta;
       return Boolean(llego && !falta && d.querySelector('.reunion[data-estado="aceptada"]'));
     } },
-  { titulo: "Abrí tu agenda", texto: "En Reuniones, elegí desde y hasta qué hora y tocá «Continuar con Google Calendar». Te reservan solo donde no tengas nada, y tenés un link para pasar.", a: "/reuniones",
-    hecho: (l, d) => l.pathname === "/reuniones" && Boolean(d.querySelector(".tu-agenda .link")) },
+  { titulo: "Mirá tu agenda", texto: "Más abajo en Reuniones están tus horarios libres y tu link para que te reserven. Tocá «Cambiar o cerrar» para ver las opciones. Si al registrarte dijiste que no, la abrís ahí mismo.", a: "/reuniones",
+    hecho: (l, d) => l.pathname === "/reuniones" && Boolean(d.querySelector(".tu-agenda details[open]")) },
   { titulo: "Revisá tus datos", texto: "En Yo podés cambiar todo, salir o borrar tus datos.", a: "/yo",
     hecho: (l) => l.pathname === "/yo" },
 ];

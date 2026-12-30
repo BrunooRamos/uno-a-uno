@@ -3,7 +3,7 @@ import { Cielo } from "@/componentes/cielo";
 import { Prismas } from "@/componentes/prismas";
 import { conteo } from "@/lib/personas";
 import { fechaBorrado } from "@/lib/evento";
-import { entradaConGoogle } from "@/lib/google";
+import { agendaAlEntrar, entradaConGoogle } from "@/lib/google";
 import { personaActual } from "@/lib/sesion";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -41,7 +41,7 @@ const AVISOS: Record<string, string> = {
 async function Entrada({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   if (await personaActual()) return <Link href="/gente" className="boton">Ver la gente</Link>;
   const { codigo, google, con } = await searchParams;
-  return <Entrar codigo={typeof codigo === "string" ? codigo : ""} google={entradaConGoogle()} aviso={AVISOS[String(google)] ?? (con ? "Entrá y te llevamos a esa agenda. Si es tu primera vez, primero cargás tus datos." : undefined)} />;
+  return <Entrar codigo={typeof codigo === "string" ? codigo : ""} google={entradaConGoogle()} calendario={agendaAlEntrar()} aviso={AVISOS[String(google)] ?? (con ? "Entrá y te llevamos a esa agenda. Si es tu primera vez, primero cargás tus datos." : undefined)} />;
 }
 
 /** Mientras llegan los números, o cuando todavía no hay nadie. */

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Cielo } from "@/componentes/cielo";
 import { inicio, momento } from "@/lib/evento";
+import { agendaDe } from "@/lib/agendas";
 import { agenda } from "@/lib/eventos";
 import { calendarioConGoogle } from "@/lib/google";
 import { directorio } from "@/lib/personas";
@@ -34,7 +35,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/eventos">
         <aside className="guardar">
           <p>Listo, ya estás. Decinos a qué pensás ir, si querés.</p>
           <Link href="/gente">Ver la gente</Link>
-          <Link href="/reuniones#agenda">Abrir mi agenda</Link>
+          <Link href="/reuniones#agenda">{(await agendaDe(yo.id)) ? "Mi agenda y mi link" : "Abrir mi agenda"}</Link>
         </aside>
       )}
       {(traidos || google) && (

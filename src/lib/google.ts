@@ -5,10 +5,14 @@ import { DIAS, inicio, type Horario } from "./evento";
 import { codigosDeLuma, porCodigo } from "./luma";
 
 /**
- * Son tres permisos separados, y cada uno se pide recién cuando la persona toca su botón:
+ * Son tres permisos separados:
  * - entrar: nombre y mail;
- * - calendario: leer una vez sus eventos, para marcar los de la agenda. Se usa en el momento y se descarta;
- * - agenda: a qué horas está ocupada, nunca con qué. Es el único que se guarda, cifrado, mientras tenga la agenda abierta.
+ * - agenda: a qué horas está ocupada, nunca con qué. Se pide a continuación de entrar, la primera vez, o después en Reuniones.
+ *   Es el único que se guarda, cifrado, mientras tenga la agenda abierta;
+ * - calendario: leer una vez sus eventos, para marcar los de la agenda. Se pide con su botón, se usa en el momento y se descarta.
+ *
+ * El de la agenda va en un pedido aparte y no junto con entrar por dos cosas: juntos, Google agrega un casillero sin tildar que
+ * es fácil de saltear; y separados, quien no lo da, o se encuentra con una advertencia de Google, ya entró.
  */
 const CALENDARIO = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
 const OCUPADO = "https://www.googleapis.com/auth/calendar.freebusy";
@@ -21,6 +25,9 @@ export const entradaConGoogle = () => credencial() !== null;
 /** Aparte, porque hasta que Google apruebe el permiso muestra una advertencia y corta en 100 personas. */
 export const calendarioConGoogle = () => entradaConGoogle() && process.env.GOOGLE_LEE_CALENDARIO === "si";
 
+/** Pedir el calendario al registrarse. Se apaga si Google empieza a mostrar advertencias o llega a su tope de personas. */
+export const agendaAlEntrar = () => entradaConGoogle() && process.env.GOOGLE_AGENDA_AL_ENTRAR !== "no";
+
 export type Para = "entrar" | "calendario" | "agenda";
 /** `horario` es el que eligió para su agenda, que espera a que vuelva de Google. */
 export type Pedido = { estado: string; verificador: string; para: Para; horario?: Horario };
@@ -32,7 +39,8 @@ export function pedirAGoogle(para: Para, vuelta: string, correo = ""): { url: st
   const pedido = { estado: randomBytes(16).toString("base64url"), verificador: randomBytes(32).toString("base64url"), para };
   const q = new URLSearchParams({
     client_id: c.id, redirect_uri: vuelta, response_type: "code", state: pedido.estado,
-    scope: PERMISOS[para],
+    // Si ya se sabe el mail alcanza con el permiso solo, y Google muestra «Permitir» o «Cancelar», sin casilleros.
+    scope: para === "agenda" && correo ? OCUPADO : PERMISOS[para],
     code_challenge: createHash("sha256").update(pedido.verificador).digest("base64url"), code_challenge_method: "S256",
     ...(para === "entrar" ? { prompt: "select_account" } : correo && { login_hint: correo }),
     // Sin `consent`, Google no vuelve a dar un permiso que se pueda guardar.
@@ -41,9 +49,11 @@ export function pedirAGoogle(para: Para, vuelta: string, correo = ""): { url: st
   return { url: `https://accounts.google.com/o/oauth2/v2/auth?${q}`, pedido };
 }
 
-export type Cuenta = { sub: string; correo: string; nombre: string };
+/** `permiso` es el de la agenda, cifrado, si lo dio antes de terminar de cargar sus datos. */
+export type Cuenta = { sub: string; correo: string; nombre: string; permiso?: string };
 
-export async function canjear(code: string, verificador: string, vuelta: string): Promise<{ cuenta: Cuenta; acceso: string; leeCalendario: boolean; permiso: string | null }> {
+/** `cuenta` es null cuando se pidió solo el permiso de la agenda: ahí Google no dice de quién es. */
+export async function canjear(code: string, verificador: string, vuelta: string): Promise<{ cuenta: Cuenta | null; acceso: string; leeCalendario: boolean; permiso: string | null }> {
   const c = credencial();
   if (!c) throw new Error("Faltan GOOGLE_ENTRADA_ID y GOOGLE_ENTRADA_SECRETO.");
   const r = await fetch("https://oauth2.googleapis.com/token", {
@@ -52,22 +62,26 @@ export async function canjear(code: string, verificador: string, vuelta: string)
     signal: AbortSignal.timeout(8000),
   });
   if (!r.ok) throw new Error(`Google no aceptó la entrada (${r.status})`);
-  const d = (await r.json()) as { id_token: string; access_token: string; refresh_token?: string; scope?: string };
-  // Llega directo de Google por https, así que no hace falta verificar la firma. Sí que sea para esta app y esté vigente.
-  const yo = JSON.parse(Buffer.from(d.id_token.split(".")[1], "base64url").toString()) as {
-    iss: string; aud: string; exp: number; sub: string; email?: string; email_verified?: boolean; name?: string;
-  };
-  if (!/^(https:\/\/)?accounts\.google\.com$/.test(yo.iss) || yo.aud !== c.id || yo.exp * 1000 < Date.now() || !yo.sub) {
-    throw new Error("La respuesta de Google no es para esta app");
-  }
+  const d = (await r.json()) as { id_token?: string; access_token: string; refresh_token?: string; scope?: string };
   // La persona puede destildar un permiso en la pantalla de Google.
   const dio = (d.scope ?? "").split(" ");
   return {
-    cuenta: { sub: yo.sub, correo: yo.email_verified ? (yo.email ?? "").toLowerCase() : "", nombre: (yo.name ?? "").slice(0, 80) },
+    cuenta: d.id_token ? quienEs(d.id_token, c.id) : null,
     acceso: d.access_token,
     leeCalendario: dio.includes(CALENDARIO),
     permiso: dio.includes(OCUPADO) && d.refresh_token ? cifrar(d.refresh_token) : null,
   };
+}
+
+/** Llega directo de Google por https, así que no hace falta verificar la firma. Sí que sea para esta app y esté vigente. */
+function quienEs(idToken: string, app: string): Cuenta {
+  const yo = JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString()) as {
+    iss: string; aud: string; exp: number; sub: string; email?: string; email_verified?: boolean; name?: string;
+  };
+  if (!/^(https:\/\/)?accounts\.google\.com$/.test(yo.iss) || yo.aud !== app || yo.exp * 1000 < Date.now() || !yo.sub) {
+    throw new Error("La respuesta de Google no es para esta app");
+  }
+  return { sub: yo.sub, correo: yo.email_verified ? (yo.email ?? "").toLowerCase() : "", nombre: (yo.name ?? "").slice(0, 80) };
 }
 
 export type EnCalendario = {

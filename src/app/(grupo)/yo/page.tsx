@@ -26,7 +26,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/yo">["sea
   const yo = await personaActual();
   if (!yo) {
     if (!(await tieneAcceso())) redirect("/");
-    return <Alta inicial={null} previo={await cuentaDeGoogle()} conCorreo={invitacionesActivas()} />;
+    const cuenta = await cuentaDeGoogle();
+    return <Alta inicial={null} previo={cuenta && { nombre: cuenta.nombre, correo: cuenta.correo }} conAgenda={Boolean(cuenta?.permiso)} conCorreo={invitacionesActivas()} />;
   }
   const { google } = await searchParams;
   const link = `${await origen()}/entrar/${await tokenActual()}`;

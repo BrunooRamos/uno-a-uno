@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { personas } from "@/db/schema";
 import type { Evento } from "@/lib/agenda";
-import { abrirSello, calendarioConGoogle, canjear, enLaAgenda, entradaConGoogle, eventosDeGoogle, pedirAGoogle, sellar, type EnCalendario } from "@/lib/google";
+import { abrirSello, agendaAlEntrar, calendarioConGoogle, canjear, enLaAgenda, entradaConGoogle, eventosDeGoogle, pedirAGoogle, sellar, type EnCalendario } from "@/lib/google";
 import { actualizarPersona, borrarPersona, borrarSesion, cambiarEventos, crearPersona, crearSesion, GoogleRepetido, personaPorGoogle, personaPorToken, vincularGoogle } from "@/lib/personas";
 import type { DatosPerfil } from "@/lib/validacion";
 import { conBase, persona } from "./base";
@@ -37,6 +37,14 @@ describe("la ida a Google", () => {
     expect(q.get("login_hint")).toBe("ana@prueba.test");
     expect(q.has("access_type")).toBe(false);
   });
+  it("al registrarse pide el calendario, salvo que se apague", () => {
+    expect(agendaAlEntrar()).toBe(true);
+    vi.stubEnv("GOOGLE_AGENDA_AL_ENTRAR", "no");
+    expect(agendaAlEntrar()).toBe(false);
+    vi.stubEnv("GOOGLE_AGENDA_AL_ENTRAR", "");
+    vi.stubEnv("GOOGLE_ENTRADA_ID", "");
+    expect(agendaAlEntrar()).toBe(false);
+  });
   it("sin las variables no se ofrece, y el calendario tiene su propia llave", () => {
     expect([entradaConGoogle(), calendarioConGoogle()]).toEqual([true, false]);
     vi.stubEnv("GOOGLE_LEE_CALENDARIO", "si");
@@ -57,9 +65,18 @@ describe("la vuelta de Google", () => {
     responde({}, `openid ${CALENDARIO}`);
     expect((await canjear("codigo", "verificador", VUELTA)).leeCalendario).toBe(true);
   });
+  it("si se pidió solo la agenda, trae el permiso y no dice de quién es", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ access_token: "acceso", refresh_token: "secreto", scope: "https://www.googleapis.com/auth/calendar.freebusy" })));
+    const r = await canjear("codigo", "verificador", VUELTA);
+    expect(r.cuenta).toBeNull();
+    expect(r.permiso).toBeTruthy();
+    expect(r.permiso).not.toContain("secreto");
+    const conPermiso = { sub: "123", correo: "ana@prueba.test", nombre: "Ana Prestada", permiso: r.permiso! };
+    expect(abrirSello(sellar(conPermiso))).toEqual(conPermiso);
+  });
   it("no usa un mail sin verificar", async () => {
     responde({ email_verified: false });
-    expect((await canjear("codigo", "verificador", VUELTA)).cuenta.correo).toBe("");
+    expect((await canjear("codigo", "verificador", VUELTA)).cuenta!.correo).toBe("");
   });
   it("rechaza una respuesta de otra app, vencida o de otro emisor", async () => {
     for (const mal of [{ aud: "otra-app" }, { exp: 1000 }, { iss: "https://malo.test" }, { iss: "https://accounts.google.com.malo.test" }, { sub: "" }]) {

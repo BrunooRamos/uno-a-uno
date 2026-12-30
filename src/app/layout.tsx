@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   description: "Contá qué buscás y qué ofrecés, y armá tus reuniones del 6 al 12 de enero en Punta del Este.",
   // Es un directorio de personas: no tiene que aparecer en buscadores.
   robots: { index: false, follow: false },
-  referrer: "no-referrer",
+  // Con "no-referrer" el navegador manda «Origin: null» y Next rechaza lo que se toca antes de que cargue el JS.
+  referrer: "same-origin",
 };
 export const viewport: Viewport = { themeColor: "#dcebe6", viewportFit: "cover" };
 

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Campo } from "@/componentes/campo";
 import { useFormulario } from "@/componentes/use-formulario";
-import { DIAS, MAX_TEMAS, TEMAS } from "@/lib/evento";
-import { erroresPorCampo, esquemaPerfil } from "@/lib/validacion";
+import { DIAS, DURACION_MIN, HASTAS, HORARIO, HORAS, MAX_TEMAS, TEMAS } from "@/lib/evento";
+import { erroresPorCampo, esquemaHorario, esquemaPerfil } from "@/lib/validacion";
 import { guardarPerfil } from "@/app/acciones";
 
 type Datos = {
@@ -12,11 +12,12 @@ type Datos = {
   linkedin: string; whatsapp: string; correo: string; contacto: "directo" | "aceptar"; novedades: boolean;
 };
 
-const PASOS = [
+const TODOS = [
   { titulo: "¿Quién sos?", campos: ["nombre", "hace", "sabe", "linkedin"] },
   { titulo: "¿Qué buscás?", campos: ["busco"] },
   { titulo: "¿Qué ofrecés?", campos: ["ofrezco"] },
   { titulo: "¿Qué días estás?", campos: ["dias"] },
+  { titulo: "¿Te pueden reservar?", campos: ["reservas", "desde", "hasta"] },
   { titulo: "¿Cómo te escriben?", campos: ["whatsapp", "correo", "contacto", "novedades"] },
 ] as const;
 
@@ -48,15 +49,20 @@ function Tintas({ nombre, elegidos, cambiar }: { nombre: "busco" | "ofrezco"; el
   );
 }
 
-/** La primera vez va de a una pregunta por pantalla. Para editar, todo junto. */
-export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; previo?: Pick<Datos, "nombre" | "correo"> | null; conCorreo: boolean }) {
+/**
+ * La primera vez va de a una pregunta por pantalla. Para editar, todo junto.
+ * `conAgenda` cuando conectó su calendario al entrar: se le pregunta si le pueden reservar. Después eso se cambia en Reuniones.
+ */
+export function Alta({ inicial, previo, conCorreo, conAgenda = false }: { inicial: Datos | null; previo?: Pick<Datos, "nombre" | "correo"> | null; conCorreo: boolean; conAgenda?: boolean }) {
   const { estado, enviando, formulario } = useFormulario(guardarPerfil);
   const [busco, setBusco] = useState(inicial?.busco ?? []);
   const [ofrezco, setOfrezco] = useState(inicial?.ofrezco ?? []);
+  const [reservas, setReservas] = useState<"si" | "no" | null>(null);
   const [paso, setPaso] = useState(0);
   const [aviso, setAviso] = useState<{ campos: Record<string, string>; de?: object }>({ campos: {} });
   const ref = useRef<HTMLFormElement>(null);
   const deAUna = !inicial;
+  const PASOS = TODOS.filter((p) => conAgenda || p.campos[0] !== "reservas");
 
   // Si el servidor rechaza algo, se vuelve a la pregunta que corresponde.
   if (estado.campos && aviso.de !== estado) {
@@ -83,8 +89,13 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
   }, [errores]);
 
   const revisar = (): boolean => {
+    const fd = new FormData(ref.current!);
     const r = esquemaPerfil.safeParse(leer(ref.current!));
-    const todos = r.success ? {} : erroresPorCampo(r.error);
+    const h = reservas === "si" ? esquemaHorario.safeParse({ desde: fd.get("desde"), hasta: fd.get("hasta") }) : null;
+    const todos = {
+      ...(r.error && erroresPorCampo(r.error)), ...(h?.error && erroresPorCampo(h.error)),
+      ...(conAgenda && !reservas && { reservas: "Elegí una." }),
+    };
     const campos = deAUna ? Object.fromEntries(Object.entries(todos).filter(([k]) => (PASOS[paso].campos as readonly string[]).includes(k))) : todos;
     setAviso({ campos, de: estado });
     return Object.keys(campos).length === 0;
@@ -97,8 +108,8 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
   };
 
   const ultimo = !deAUna || paso === PASOS.length - 1;
-  const cuerpos: ReactNode[] = [
-    <div key="quien" className="campos">
+  const cuerpos: Record<(typeof TODOS)[number]["campos"][0], ReactNode> = {
+    nombre: <div className="campos">
       <Campo id="nombre" etiqueta="Nombre y apellido" error={errores.nombre}>
         {(p) => <input {...p} defaultValue={inicial?.nombre ?? previo?.nombre} autoComplete="name" maxLength={80} enterKeyHint="next" />}
       </Campo>
@@ -112,9 +123,9 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
         {(p) => <input {...p} defaultValue={inicial?.linkedin} inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="linkedin.com/in/tu-usuario" />}
       </Campo>
     </div>,
-    <Tintas key="busco" nombre="busco" elegidos={busco} cambiar={setBusco} />,
-    <Tintas key="ofrezco" nombre="ofrezco" elegidos={ofrezco} cambiar={setOfrezco} />,
-    <div key="dias" className="dias">
+    busco: <Tintas nombre="busco" elegidos={busco} cambiar={setBusco} />,
+    ofrezco: <Tintas nombre="ofrezco" elegidos={ofrezco} cambiar={setOfrezco} />,
+    dias: <div className="dias">
       {DIAS.map((d) => (
         <label key={d.id} className="dia">
           <input type="checkbox" name="dias" value={d.id} defaultChecked={inicial?.dias.includes(d.id)} />
@@ -122,7 +133,31 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
         </label>
       ))}
     </div>,
-    <div key="contacto" className="campos">
+    reservas: <div className="campos">
+      <p>Conectaste tu calendario. Vemos qué horarios tenés ocupados, nunca con qué.</p>
+      <fieldset className="campo" aria-label="¿Te pueden reservar?">
+        <label className="decision">
+          <input type="radio" name="reservas" value="si" checked={reservas === "si"} onChange={() => setReservas("si")} />
+          <span><strong>Sí, {DURACION_MIN} minutos donde tenga libre</strong> Queda confirmado sin preguntarte. Quien te reserva ve tu WhatsApp, y vos el suyo.</span>
+        </label>
+        <label className="decision">
+          <input type="radio" name="reservas" value="no" checked={reservas === "no"} onChange={() => setReservas("no")} />
+          <span><strong>No, que me propongan</strong> Vos aceptás o no cada reunión, y dejamos de ver tu calendario.</span>
+        </label>
+        {errores.reservas && <p className="error">{errores.reservas}</p>}
+      </fieldset>
+      {reservas === "si" && (
+        <div className="de-a">
+          <Campo id="desde" etiqueta="Desde las" error={errores.desde}>
+            {(p) => <select {...p} defaultValue={HORARIO.desde}>{HORAS.map((h) => <option key={h}>{h}</option>)}</select>}
+          </Campo>
+          <Campo id="hasta" etiqueta="Hasta las" error={errores.hasta}>
+            {(p) => <select {...p} defaultValue={HORARIO.hasta}>{HASTAS.map((h) => <option key={h}>{h}</option>)}</select>}
+          </Campo>
+        </div>
+      )}
+    </div>,
+    whatsapp: <div className="campos">
       <Campo id="whatsapp" etiqueta="Tu WhatsApp, con código de país" error={errores.whatsapp}>
         {(p) => <input {...p} type="tel" defaultValue={inicial?.whatsapp} autoComplete="tel" placeholder="+598 99 123 456" />}
       </Campo>
@@ -148,7 +183,7 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
         <span>Bruno Ramos, que hace esta página, me puede escribir después del evento, por WhatsApp o mail. Es opcional.</span>
       </label>
     </div>,
-  ];
+  };
 
   return (
     <form
@@ -172,7 +207,7 @@ export function Alta({ inicial, previo, conCorreo }: { inicial: Datos | null; pr
               {(p.campos[0] === "busco" || p.campos[0] === "ofrezco") && <p className="ayuda">Hasta {MAX_TEMAS}.</p>}
               {elige && errores[p.campos[0]] && <p className="error" role="alert">{errores[p.campos[0]]}</p>}
             </header>
-            {cuerpos[i]}
+            {cuerpos[p.campos[0]]}
           </section>
         );
       })}

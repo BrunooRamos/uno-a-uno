@@ -98,7 +98,7 @@ function googleSimulado(q) {
 <style>${letras}body{margin:0;padding:2rem 1.25rem;background:#f0f0f0;color:#0b0b0f;font:400 1.0625rem/1.4 Archivo,sans-serif}h1{margin:0 0 1rem;font-size:2.4rem;font-weight:600;line-height:1;letter-spacing:-.035em}p{margin:0 0 1rem}a{display:block;margin-top:1rem;color:inherit}.boton{padding:1rem;background:#0b0b0f;color:#f0f0f0;font-weight:600;text-align:center;text-decoration:none}</style>
 <h1>Acá va la pantalla de Google</h1>
 ${agenda
-    ? `<p>Google pregunta si Uno a uno puede ver a qué horas estás ocupado, sin decirle con qué. En el tour es simulado.</p><a class="boton" href="${vuelta({ code: "agenda" })}">Dar permiso</a>`
+    ? `<p>Google pregunta si Uno a uno puede ver qué horarios tenés ocupados, sin decirle con qué. En el tour es simulado.</p><a class="boton" href="${vuelta({ code: "agenda" })}">Dar permiso</a>`
     : calendario
     ? `<p>Google pregunta si Uno a uno puede ver tu calendario. En el tour es simulado.</p><p>Con la app publicada, antes va a mostrar «Google no verificó esta app», hasta que la apruebe.</p><a class="boton" href="${vuelta({ code: "calendario" })}">Dar permiso</a>`
     : `<p>En el tour es simulada. Con la app publicada, cada persona elige su cuenta.</p><a class="boton" href="${vuelta({ code: "entrar" })}">Seguir como Ana Prestada</a>`}

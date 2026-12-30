@@ -40,7 +40,7 @@ En la página de cada persona, lo primero es **WhatsApp**, con un saludo ya escr
 - **Proponer una reunión:** día, hora y, si se quiere, lugar. La otra persona acepta o no. La propuesta no manda notificación: el aviso sale por WhatsApp.
 - **Reservar 15 minutos:** aparece si esa persona abrió su agenda. Solo muestra los horarios libres de las dos y queda confirmada al momento. Hay que decir para qué.
 
-La agenda se abre en Reuniones, con un horario de tal a tal hora:
+La agenda se abre al registrarse con Google, o después en Reuniones, con un horario de tal a tal hora:
 
 - **Con Google Calendar:** la app le pregunta a Google qué horarios están ocupados, y nunca recibe con qué. El permiso queda guardado cifrado, porque hay que volver a preguntar cada vez que alguien reserva. Se devuelve a Google al cerrar la agenda, al borrar los datos y en el borrado final.
 - **Sin Google:** cuenta solo las reuniones hechas en la app.
@@ -71,6 +71,10 @@ Hay tres permisos separados:
 - **Traer los eventos** lee el calendario principal del 6 al 12, una vez, cuando la persona lo toca. Marca los que están en la agenda. No se guarda nada más, ni el permiso.
 - **Abrir la agenda** pregunta solo qué horarios están ocupados (`calendar.freebusy`). Es el único permiso que queda guardado.
 
+La primera vez, los permisos de entrar y de la agenda se piden uno atrás del otro: son dos toques en Google. No van en un solo pedido porque ahí Google agrega un casillero sin tildar, fácil de saltear, y porque así quien no da el calendario entra igual. Después, en el registro, la persona elige si le pueden reservar. Si dice que no, el permiso se devuelve en el momento.
+
+`GOOGLE_AGENDA_AL_ENTRAR=no` deja de pedir el calendario al registrarse. Sirve si Google muestra una advertencia o llega a su tope de personas: a quien ya está no le cambia nada, y en Reuniones se sigue pudiendo conectar.
+
 La credencial es otra, porque la de las invitaciones solo la puede autorizar su cuenta:
 
 1. En un proyecto de Google Cloud con audiencia **External**, crear una credencial **Web application**.
@@ -93,7 +97,7 @@ Salen de dos listas públicas, que el servidor vuelve a leer una vez por hora:
 
 Si una lista no responde, se usa lo último que se leyó de ella o la copia de `src/lib/agenda.json`. `pnpm agenda` renueva la copia y muestra los horarios que difieren.
 
-Ese mismo comando visita la página de cada evento y guarda lo que las listas no traen: la imagen (`public/afiches/`), el link a Luma y el horario corregido (`src/lib/detalles.json`). También avisa si hay algo en Luma cerca de Punta del Este que no está en la lista; para sumarlo, va su link en `SUMADOS`, en `scripts/agenda.ts`. Tarda unos segundos y después **hay que volver a publicar**. Un evento nuevo aparece solo, pero sin imagen hasta que se corra.
+Ese mismo comando visita la página de cada evento y guarda lo que las listas no traen: la imagen (`public/afiches/`), el link a Luma y el horario corregido (`src/lib/detalles.json`). También avisa si hay algo en Luma cerca de Punta del Este que no está en la lista; para sumarlo, va su link en `SUMADOS`, en `scripts/agenda.ts`. Ahí van también, con sus datos a mano, los que no están en Luma; `REPETIDOS` junta los que una lista trae dos veces con nombres distintos y `HORARIOS` corrige los que no tienen página de Luma. Tarda unos segundos y después **hay que volver a publicar**. Un evento nuevo aparece solo, pero sin imagen hasta que se corra.
 
 «Pienso ir» lo ve la gente que cargó sus datos y no anota a nadie. La inscripción es en la página de cada evento, casi siempre Luma. No se usa la API de Luma: solo muestra los eventos propios y pide un plan pago por calendario.
 

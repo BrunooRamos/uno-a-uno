@@ -30,7 +30,7 @@ export function Pasos({ sigue, conCorreo }: { sigue: { href: string; texto: stri
             <div><dt>Tu WhatsApp</dt><dd>Para coordinar. Vos elegís quién lo ve.</dd></div>
             {conCorreo && <div><dt>Tu mail, si querés</dt><dd>Para que las reuniones te lleguen al calendario.</dd></div>}
           </dl>
-          <p>Si entrás con Google, tomamos tu nombre y tu mail. Tu calendario no lo miramos, salvo que nos pidas traer tus eventos o que abras tu agenda para que te reserven.</p>
+          <p>Si entrás con Google, tomamos tu nombre y tu mail. Si además conectaste tu calendario, vemos qué horarios tenés ocupados, nunca con qué, para que te reserven solo cuando podés.</p>
         </>
       ),
     },

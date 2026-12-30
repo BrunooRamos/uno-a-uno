@@ -6,7 +6,7 @@ import { z } from "zod";
 import { abrirAgenda, agendaDe, cambiarHorario, cerrarAgenda, reservar } from "@/lib/agendas";
 import { lista } from "@/lib/coincidencias";
 import { agenda } from "@/lib/eventos";
-import { calendarioConGoogle, entradaConGoogle } from "@/lib/google";
+import { calendarioConGoogle, devolverPermiso, entradaConGoogle } from "@/lib/google";
 import { desinvitar, invitacionesActivas, invitar, reinvitar } from "@/lib/invitaciones";
 import { eventosDeLuma } from "@/lib/luma";
 import { actualizarPersona, borrarPersona, crearPersona, GoogleRepetido, marcarEvento, personaPorToken, verPersona, WhatsappRepetido } from "@/lib/personas";
@@ -44,6 +44,8 @@ export async function entrar(_: Estado, fd: FormData): Promise<Estado> {
   if (resultado === "sin-configurar") return { error: "Todavía no está abierto. Avisale a quien compartió el link." };
   if (resultado === "incorrecto") return { error: "Ese código no es. Copialo del mensaje fijado en el grupo." };
   if (google) redirect(await irAGoogle("entrar"));
+  const anterior = await cuentaDeGoogle();
+  if (anterior?.permiso) await devolverPermiso(anterior.permiso);
   await olvidarCuenta();
   redirect((await personaActual()) ? await adondeIba("/gente") : "/como-funciona");
 }
@@ -79,6 +81,14 @@ export async function guardarPerfil(_: Estado, fd: FormData): Promise<Estado> {
   });
   if (!datos.success) return { error: "Revisá los campos marcados.", campos: erroresPorCampo(datos.error) };
 
+  // Si conectó su calendario al entrar, acá dice si le pueden reservar y a qué horas.
+  const cuenta = yo ? null : await cuentaDeGoogle();
+  const horario = cuenta?.permiso && fd.get("reservas") === "si" ? esquemaHorario.safeParse({ desde: cadena(fd, "desde"), hasta: cadena(fd, "hasta") }) : null;
+  if (horario?.error) return { error: "Revisá los campos marcados.", campos: erroresPorCampo(horario.error) };
+  if (horario && !datos.data.correo && invitacionesActivas()) {
+    return { error: "Revisá los campos marcados.", campos: { correo: "Ponelo así te llegan las reservas, o volvé y elegí que te propongan." } };
+  }
+
   try {
     if (yo) {
       // Si saca un día, salen también los eventos de ese día.
@@ -87,9 +97,13 @@ export async function guardarPerfil(_: Estado, fd: FormData): Promise<Estado> {
       await actualizarPersona(yo.id, { ...datos.data, eventos });
       if (datos.data.correo !== yo.correo) await reinvitar(yo.id, await origen());
     } else {
-      const { token } = await crearPersona(datos.data, (await cuentaDeGoogle())?.sub);
+      const { id, token } = await crearPersona(datos.data, cuenta?.sub);
       await abrirSesion(token);
       await olvidarCuenta();
+      if (cuenta?.permiso) {
+        // Sus datos ya están: si esto falla, la abre después en Reuniones.
+        await (horario ? abrirAgenda(id, horario.data, cuenta.permiso) : devolverPermiso(cuenta.permiso)).catch((e: Error) => console.error("No se abrió la agenda al registrarse:", e.message));
+      }
     }
   } catch (e) {
     if (e instanceof GoogleRepetido) return { error: "Ya hay datos cargados con esa cuenta de Google. Volvé al inicio y entrá con Google." };
