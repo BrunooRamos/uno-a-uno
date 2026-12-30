@@ -28,6 +28,8 @@ export type Detalles = {
   }>;
   /** Los que no están en ninguna de las dos listas. */
   sumados: Evento[];
+  /** Una lista lo trae dos veces con nombres distintos: `id` sobra y queda `de`. Vale mientras sean del mismo día y `id` no tenga página propia. */
+  repetidos?: { id: string; de: string; link: string }[];
 };
 
 const sinTildes = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "");
@@ -117,10 +119,14 @@ export function juntar(base: Evento[], otra: Evento[]): { eventos: Evento[]; mis
 }
 
 /** Suma a las listas lo que dice la página de cada evento. `mismos` es como en `juntar`. */
-export function completar(eventos: Evento[], { porId, sumados }: Detalles): { eventos: Evento[]; mismos: [string, string][] } {
-  const todo = juntar(eventos, sumados);
+export function completar(eventos: Evento[], { porId, sumados, repetidos = [] }: Detalles): { eventos: Evento[]; mismos: [string, string][] } {
+  const sobran = new Map(repetidos.filter((r) => {
+    const [sobra, queda] = [r.id, r.de].map((id) => eventos.find((e) => e.id === id));
+    return sobra && queda && sobra.dia === queda.dia && sobra.link === r.link;
+  }).map((r) => [r.id, r.de]));
+  const todo = juntar(eventos.filter((e) => !sobran.has(e.id)), sumados);
   return {
-    mismos: todo.mismos,
+    mismos: [...sobran, ...todo.mismos],
     eventos: todo.eventos.map((e) => {
       const { afiche, luma, horario } = porId[e.id] ?? {};
       return { ...e, ...(afiche && { afiche }), ...(luma && { link: luma }), ...(horario?.decia === e.hora && { hora: horario.hora, hasta: horario.hasta }) };

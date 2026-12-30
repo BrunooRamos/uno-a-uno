@@ -130,6 +130,20 @@ describe("completar con la página de cada evento", () => {
     const r = completar([e("zeta", { link: "https://luma.com/z" })], { porId: {}, sumados: [sumado] });
     expect([r.eventos.length, r.mismos]).toEqual([1, [["luma-z", "zeta"]]]);
   });
+  it("saca el que está dos veces, y quien lo marcó pasa al que queda", () => {
+    const repetidos = [{ id: "a", de: "b", link: "https://x.test/a" }];
+    const con = (cambios: Partial<Evento>) => completar([e("a", cambios), e("b")], { porId: {}, sumados: [], repetidos });
+    expect([con({}).eventos.map((x) => x.id), con({}).mismos]).toEqual([["b"], [["a", "b"]]]);
+    // Si después tiene su propia página o es otro día, eran dos.
+    expect([con({ link: "https://luma.com/a" }), con({ dia: "2027-01-10" })].map((r) => [r.eventos.length, r.mismos])).toEqual([[2, []], [2, []]]);
+    expect(completar([e("a")], { porId: {}, sumados: [], repetidos }).eventos).toHaveLength(1);
+  });
+  it("los tres arreglos del 30 de diciembre están en la agenda", () => {
+    const { eventos } = completar(copia as Evento[], detalles as Detalles);
+    const horario = (id: string) => eventos.filter((x) => x.id === id).map((x) => [x.hora, x.hasta]);
+    expect([horario("embajada-israel"), horario("networking-cocktail-israel-edition"), horario("lazo-the-call"), horario("luma-5v0yj083")])
+      .toEqual([[], [["18:00", "19:30"]], [["13:00", "15:00"]], [["17:00", "18:30"]]]);
+  });
   it("cada imagen anotada existe", () => {
     const conImagen = Object.entries((detalles as Detalles).porId).filter(([, d]) => d.afiche).map(([id]) => id);
     expect(conImagen.length).toBeGreaterThan(50);

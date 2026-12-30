@@ -25,10 +25,16 @@
   "board-meeting-it-surfing": {
    "afiche": true
   },
+  "bob-moses-2027-01-06": {
+   "afiche": true
+  },
   "bresh-2027-01-06": {
    "afiche": true
   },
   "buscando-a-shakespeare-2027-01-08": {
+   "afiche": true
+  },
+  "cafe-misterio-2027-01-06": {
    "afiche": true
   },
   "candlelight-vivaldi-ed-sheeran-y-coldplay-2027-01-09": {
@@ -50,6 +56,12 @@
    "afiche": true
   },
   "el-almuerzo": {
+   "afiche": true
+  },
+  "exodus-2027-01-08": {
+   "afiche": true
+  },
+  "festival-08-01-2027-01-08": {
    "afiche": true
   },
   "festival-bum-bum-2027-01-06": {
@@ -93,6 +105,9 @@
     "hasta": "15:00"
    }
   },
+  "limbico-estanislao-bachrach-2027-01-10": {
+   "afiche": true
+  },
   "llm-native-pde-27": {
    "afiche": true
   },
@@ -118,7 +133,12 @@
    "afiche": true
   },
   "networking-cocktail-israel-edition": {
-   "afiche": true
+   "afiche": true,
+   "horario": {
+    "decia": "18:00",
+    "hora": "18:00",
+    "hasta": "19:30"
+   }
   },
   "networking-con-proposito": {
    "afiche": true
@@ -156,6 +176,9 @@
   "roma-ai-on-board": {
    "afiche": true
   },
+  "somos-phonetec-2027-01-07": {
+   "afiche": true
+  },
   "sunset-arcap-urucap": {
    "afiche": true
   },
@@ -165,7 +188,7 @@
   "sunset-en-maximstore": {
    "afiche": true
   },
-  "surfer-founders-by-legalsurf-2027-01-12": {
+  "surfer-founders-legalsurf": {
    "afiche": true
   },
   "tech-bloom-ferrere": {
@@ -202,6 +225,83 @@
    "hasta": "18:30",
    "lugar": "Casa Manantial, La Barra",
    "link": "https://luma.com/5v0yj083"
+  },
+  {
+   "id": "cafe-misterio-2027-01-06",
+   "nombre": "Café Misterio",
+   "dia": "2027-01-06",
+   "hora": "21:00",
+   "hasta": "",
+   "lugar": "Narbona, La Barra",
+   "link": "https://app.entraste.com/events/cafe-misterio-2027",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "bob-moses-2027-01-06",
+   "nombre": "Bob Moses en HUMA",
+   "dia": "2027-01-06",
+   "hora": "",
+   "hasta": "",
+   "lugar": "HUMA Rooftop, The Grand Hotel",
+   "link": "https://www.elobservador.com.uy/brand-studio/conoce-la-agenda-verano-the-grand-hotel-punta-del-este-fiestas-y-artistas-internacionales-n6067320",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "somos-phonetec-2027-01-07",
+   "nombre": "SOMOS Phonetec + Limonada",
+   "dia": "2027-01-07",
+   "hora": "23:59",
+   "hasta": "",
+   "lugar": "Ruta 104, La Barra",
+   "link": "https://cobraticket.uy/e/somos-phonetec-915720",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "collage-x-resolute-2027-01-08",
+   "nombre": "Collage x ReSolute: Closing Party",
+   "dia": "2027-01-08",
+   "hora": "20:00",
+   "hasta": "06:00",
+   "lugar": "Aguaverde Wine Lodge, La Barra",
+   "link": "https://ra.co/events/2601417",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "exodus-2027-01-08",
+   "nombre": "Exodus",
+   "dia": "2027-01-08",
+   "hora": "23:00",
+   "hasta": "",
+   "lugar": "El Bosque",
+   "link": "https://app.entraste.com/events/exodus",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "festival-08-01-2027-01-08",
+   "nombre": "Festival 08.01 (Fernet Branca)",
+   "dia": "2027-01-08",
+   "hora": "23:59",
+   "hasta": "",
+   "lugar": "Open Park, La Barra",
+   "link": "https://app.entraste.com/events/festival-0801",
+   "tipo": "fiesta"
+  },
+  {
+   "id": "limbico-estanislao-bachrach-2027-01-10",
+   "nombre": "Límbico, con Estanislao Bachrach",
+   "dia": "2027-01-10",
+   "hora": "21:00",
+   "hasta": "",
+   "lugar": "Cine Teatro Cantegril",
+   "link": "https://www.clubelpais.com.uy/evento/limbico-estanislao-bachrach/",
+   "tipo": "plan"
+  }
+ ],
+ "repetidos": [
+  {
+   "id": "embajada-israel",
+   "de": "networking-cocktail-israel-edition",
+   "link": "https://www.puntameetup.com/#side-events"
   }
  ]
 }

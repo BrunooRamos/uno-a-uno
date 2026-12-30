@@ -15,8 +15,25 @@ type Imagen = {
 // Viene con Next, que lo usa para lo mismo. Sus tipos no se ven desde acá.
 const sharp = createRequire(createRequire(import.meta.url).resolve("next/package.json"))("sharp") as ((b: Buffer) => Imagen) & { strategy: { attention: number } };
 
-/** Son de la semana y no están en ninguna de las dos listas. */
-const SUMADOS = ["https://luma.com/5v0yj083"];
+/** Son de la semana y no están en ninguna de las dos listas. Los de Luma van con el link solo: el resto se lee de su página. */
+const SUMADOS: (string | Evento)[] = [
+  "https://luma.com/5v0yj083",
+  { id: "cafe-misterio-2027-01-06", nombre: "Café Misterio", dia: "2027-01-06", hora: "21:00", hasta: "", lugar: "Narbona, La Barra", link: "https://app.entraste.com/events/cafe-misterio-2027", tipo: "fiesta" },
+  // El hotel no publicó la hora, y las agendas dicen 19:00 o 19:30.
+  { id: "bob-moses-2027-01-06", nombre: "Bob Moses en HUMA", dia: "2027-01-06", hora: "", hasta: "", lugar: "HUMA Rooftop, The Grand Hotel", link: "https://www.elobservador.com.uy/brand-studio/conoce-la-agenda-verano-the-grand-hotel-punta-del-este-fiestas-y-artistas-internacionales-n6067320", tipo: "fiesta" },
+  { id: "somos-phonetec-2027-01-07", nombre: "SOMOS Phonetec + Limonada", dia: "2027-01-07", hora: "23:59", hasta: "", lugar: "Ruta 104, La Barra", link: "https://cobraticket.uy/e/somos-phonetec-915720", tipo: "fiesta" },
+  { id: "collage-x-resolute-2027-01-08", nombre: "Collage x ReSolute: Closing Party", dia: "2027-01-08", hora: "20:00", hasta: "06:00", lugar: "Aguaverde Wine Lodge, La Barra", link: "https://ra.co/events/2601417", tipo: "fiesta" },
+  { id: "exodus-2027-01-08", nombre: "Exodus", dia: "2027-01-08", hora: "23:00", hasta: "", lugar: "El Bosque", link: "https://app.entraste.com/events/exodus", tipo: "fiesta" },
+  { id: "festival-08-01-2027-01-08", nombre: "Festival 08.01 (Fernet Branca)", dia: "2027-01-08", hora: "23:59", hasta: "", lugar: "Open Park, La Barra", link: "https://app.entraste.com/events/festival-0801", tipo: "fiesta" },
+  { id: "limbico-estanislao-bachrach-2027-01-10", nombre: "Límbico, con Estanislao Bachrach", dia: "2027-01-10", hora: "21:00", hasta: "", lugar: "Cine Teatro Cantegril", link: "https://www.clubelpais.com.uy/evento/limbico-estanislao-bachrach/", tipo: "plan" },
+];
+const OFICIAL = "https://www.puntameetup.com/#side-events";
+/** La web oficial, de donde sale «Embajada Israel», hoy lista un solo evento de Israel ese día. La Embajada lo coorganiza. */
+const REPETIDOS: Detalles["repetidos"] = [{ id: "embajada-israel", de: "networking-cocktail-israel-edition", link: OFICIAL }];
+/** Horarios que la web oficial corrigió y las listas todavía no. */
+const HORARIOS: Record<string, NonNullable<Detalles["porId"][string]["horario"]>> = {
+  "networking-cocktail-israel-edition": { decia: "18:00", hora: "18:00", hasta: "19:30" },
+};
 const TOMI = "https://www.tomisalerti.com/punta-tech";
 const AFICHES = "public/afiches";
 const LADO = 360;
@@ -101,11 +118,12 @@ async function main() {
   }
 
   const sumados = await Promise.all(SUMADOS.map(async (link): Promise<Evento> => {
+    if (typeof link !== "string") return link;
     const l = leerLuma(await (await pedir(link)).text());
     if (!l) throw new Error(`No se pudo leer ${link}`);
     return { id: `luma-${link.split("/").at(-1)}`, nombre: l.nombre, dia: l.dia, hora: l.hora, hasta: l.hasta, lugar: l.lugar, link };
   }));
-  const detalles: Detalles = { porId: {}, sumados };
+  const detalles: Detalles = { porId: {}, sumados, repetidos: REPETIDOS };
   const todos = completar(eventos, detalles).eventos;
   const paginas = todos.map((e) => e.link.split("#")[0]);
   const deTomi = await imagenesDeTomi();
@@ -123,6 +141,7 @@ async function main() {
         d.horario = { decia: e.hora, hora: luma.hora, hasta: luma.hasta };
         console.log(`Su página dice otra hora, ${e.nombre}: ${e.hora} en la lista y ${luma.hora} en Luma. Queda la de Luma.`);
       } else if (luma && luma.dia !== e.dia) console.log(`REVISAR, ${e.nombre}: ${e.dia} en la lista y ${luma.dia} en Luma.`);
+      if (!d.horario && HORARIOS[e.id]) d.horario = HORARIOS[e.id];
       if (Object.keys(d).length) detalles.porId[e.id] = d;
     }
   }));
