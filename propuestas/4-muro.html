@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>4, El muro</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Qué manda: todos a la vez. Un muro de bloques donde el título, los filtros y la gente son la misma pieza. Una sola letra y un solo tamaño. */
+body { font:500 17px/1.2 "Chivo Mono",monospace; letter-spacing:-.045em; background:var(--tinta); }
+.muro { --u:25vw; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:var(--u); grid-auto-flow:dense; overflow:clip; }
+.muro::after { content:""; position:absolute; inset:0; z-index:9; background:url(grano.png); mix-blend-mode:overlay; pointer-events:none; } .muro { position:relative; isolation:isolate; }
+.b { position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:.6rem .65rem; background:var(--c,var(--papel)); color:var(--t,var(--tinta)); text-decoration:none; text-align:left; font-weight:500; hyphens:manual; overflow:hidden; }
+.b.chico { font-size:14px; } .w2 { grid-column:span 2; } .w4 { grid-column:span 4; } .h2 { grid-row:span 2; } .media { grid-row:span 1; }
+h1 { font:inherit; } .negro { --c:var(--tinta); --t:var(--papel); } .fuerte { --c:var(--fuerte); --t:var(--tinta); }
+.tema { justify-content:flex-end; } .tema[aria-pressed="true"]::before { content:""; position:absolute; top:.65rem; right:.65rem; width:1.1rem; height:1.1rem; background:currentColor; }
+/* el que te sirve se levanta: canto negro macizo, como las letras del logo de Punta Tech */
+.p.si { z-index:2; margin:0 12px 12px 0; box-shadow:1px 1px var(--tinta),2px 2px var(--tinta),3px 3px var(--tinta),4px 4px var(--tinta),5px 5px var(--tinta),6px 6px var(--tinta),7px 7px var(--tinta),8px 8px var(--tinta),9px 9px var(--tinta),10px 10px var(--tinta),11px 11px var(--tinta),12px 12px var(--tinta); }
+.p.no { color:color-mix(in srgb,var(--t) 45%,var(--c)); } a.p.si:active { transform:translate(8px,8px); box-shadow:1px 1px var(--tinta),2px 2px var(--tinta),3px 3px var(--tinta),4px 4px var(--tinta); }
+.dia { align-items:center; justify-content:center; } .dia.no { --c:color-mix(in srgb,var(--papel) 82%,var(--tinta)); --t:color-mix(in srgb,var(--papel) 45%,var(--tinta)); }
+.ficha { --u:max(12.5svh,5.25rem); } .siete { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,1fr); } .siete .b { padding:0; }
+@media (hover:hover) { .b[href]:hover,button.b:hover { --c:var(--tinta); --t:var(--papel); } .negro:hover { --c:var(--papel) !important; --t:var(--tinta) !important; } }
+@media (min-width:52rem) {
+  body { font-size:19px; } .muro { --u:calc(100vw/12); grid-template-columns:repeat(12,1fr); } .b { padding:.8rem .85rem; } .b.chico { font-size:15px; } .w4 { grid-column:span 4; }
+  .tema { grid-column:span 2; } .ficha .w4 { grid-column:span 6; } .ficha .w2 { grid-column:span 3; } .ficha .siete { grid-column:span 6; grid-template-columns:repeat(7,1fr); } .ficha { --u:max(20vh,8rem); } .ficha .n { grid-area:1/7/5/13; } .ficha .fuerte { grid-area:5/7/6/13; }
+}
+</style>
+<main id="app"></main>
+<script src="base.js"></script>
+<script>
+let filtro = '';
+rutas({
+  ''(app) {
+    const g = orden(), mejor = new Set(g.slice(0, 5).map(p => p.id));
+    app.innerHTML = `<div class="muro"><h1 class="b w4 media" style="--c:var(--papel)"><span>Uno a uno</span><span>84 personas en Punta Tech. Tocá a alguien y proponele juntarse.</span></h1><button class="b w4 media fuerte"><span>Sumarme</span><span>Dos minutos: qué busco, qué ofrezco y qué días estoy.</span></button>${TEMAS.map(t => `<button class="b w2 media tema" data-t="${t.id}" data-f="${t.id}" aria-pressed="false">${t.n}<br>${cuantos(t.id, 'ofrezco')}</button>`).join('')}${g.map((p, i) => mejor.has(p.id) ? `<a class="b w2 h2 p" data-id="${p.id}" data-t="${p.ofrezco[0]}" href="#p/${p.id}"><span>${p.nombre}</span><span>${May(lista(p.ofrezco.map(t => T[t].hace)))}</span></a>` : `<a class="b chico p" data-id="${p.id}" data-t="${p.ofrezco[0]}" href="#p/${p.id}" aria-label="${p.nombre}, ${lista(p.ofrezco.map(t => T[t].hace))}"><span>${p.pila}<br>${p.nombre.split(' ').at(-1)}</span></a>`).join('')}</div>`;
+    const pinta = () => { app.querySelectorAll('.tema').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filtro)); app.querySelectorAll('.p').forEach(a => { const p = GENTE[a.dataset.id], si = filtro ? p.ofrezco.includes(filtro) : cruce(p).s.length && cruce(p).l.length; a.classList.toggle('si', !!si); a.classList.toggle('no', !!filtro && !si); }); };
+    app.querySelectorAll('.tema').forEach(b => b.onclick = () => { filtro = filtro === b.dataset.f ? '' : b.dataset.f; pinta(); }); pinta();
+  },
+  p(app, x) {
+    const p = GENTE[+x] ?? GENTE[0], c = cruce(p);
+    app.innerHTML = `<div class="muro ficha"><a class="b w4 media negro" href="#">Volver al muro</a><h1 class="b w4 h2 n" data-t="${p.ofrezco[0]}"><span>${p.nombre}</span><span>${p.hace}</span></h1>${p.ofrezco.map(t => `<div class="b ${p.ofrezco.length > 1 ? 'w2' : 'w4'} p ${c.s.includes(t) ? 'si' : ''}" data-t="${t}"><span>${May(T[t].hace)}</span>${c.s.includes(t) ? '<span>Vos lo buscás</span>' : ''}</div>`).join('')}${p.busco.map(t => `<div class="b ${p.busco.length > 1 ? 'w2' : 'w4'} p ${c.l.includes(t) ? 'si' : ''}" data-t="${t}"><span>Busca ${T[t].algo}</span>${c.l.includes(t) ? '<span>Vos lo ofrecés</span>' : ''}</div>`).join('')}<div class="siete">${DIAS.map(d => `<div class="b dia ${p.dias.includes(d.n) ? '' : 'no'}">${d.n}</div>`).join('')}</div><button class="b w4 fuerte"><span>Proponer una reunión</span><span>Coinciden el ${lista(c.d.length ? c.d : p.dias)}</span></button><button class="b w4 negro">Escribirle por WhatsApp</button></div>`;
+  },
+});
+</script></html>

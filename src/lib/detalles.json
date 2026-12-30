@@ -1,0 +1,207 @@
+{
+ "porId": {
+  "100-anos-de-mario-arroyo-2027-01-07": {
+   "afiche": true
+  },
+  "ai-payments-day": {
+   "afiche": true,
+   "luma": "https://luma.com/cnkgy8eh"
+  },
+  "ai-salon-punta-del-este": {
+   "afiche": true
+  },
+  "ai-sunset-party-caramel": {
+   "afiche": true
+  },
+  "alina-vc-dinner": {
+   "afiche": true
+  },
+  "apertura-ptm-week": {
+   "afiche": true
+  },
+  "asado-casa-paisana": {
+   "afiche": true
+  },
+  "board-meeting-it-surfing": {
+   "afiche": true
+  },
+  "bresh-2027-01-06": {
+   "afiche": true
+  },
+  "buscando-a-shakespeare-2027-01-08": {
+   "afiche": true
+  },
+  "candlelight-vivaldi-ed-sheeran-y-coldplay-2027-01-09": {
+   "afiche": true
+  },
+  "chill-down-human-side-of-innovation": {
+   "afiche": true
+  },
+  "chivitech-2027": {
+   "afiche": true
+  },
+  "cocktail-bienvenida": {
+   "afiche": true
+  },
+  "corrida-san-fernando-2027-01-07": {
+   "afiche": true
+  },
+  "desayuno-de-confianza-certenza-plaude": {
+   "afiche": true
+  },
+  "el-almuerzo": {
+   "afiche": true
+  },
+  "festival-bum-bum-2027-01-06": {
+   "afiche": true
+  },
+  "fiesta-de-los-20-anos-del-maca-2027-01-10": {
+   "afiche": true
+  },
+  "founders-investors-sunset-connect": {
+   "afiche": true
+  },
+  "genia-sunset": {
+   "afiche": true
+  },
+  "k4os-2027-01-08": {
+   "afiche": true
+  },
+  "key-presenta-chris-stussy-2027-01-09": {
+   "afiche": true
+  },
+  "koi-sunset-party": {
+   "afiche": true
+  },
+  "la-plata-no-tiene-pasaporte": {
+   "afiche": true
+  },
+  "lanzamiento-150-ciudades-nativas-ia": {
+   "afiche": true
+  },
+  "latam-ai-builders-breakfast": {
+   "afiche": true
+  },
+  "lazo-sunset-session": {
+   "afiche": true
+  },
+  "lazo-the-call": {
+   "afiche": true,
+   "horario": {
+    "decia": "12:30",
+    "hora": "13:00",
+    "hasta": "15:00"
+   }
+  },
+  "llm-native-pde-27": {
+   "afiche": true
+  },
+  "longevity-summit": {
+   "afiche": true
+  },
+  "los-juegos": {
+   "afiche": true
+  },
+  "luma-5v0yj083": {
+   "afiche": true
+  },
+  "main-event": {
+   "afiche": true
+  },
+  "match-point-b2c": {
+   "afiche": true
+  },
+  "modo-leon-regum": {
+   "afiche": true
+  },
+  "my-tribe-closing-2027-01-08": {
+   "afiche": true
+  },
+  "networking-cocktail-israel-edition": {
+   "afiche": true
+  },
+  "networking-con-proposito": {
+   "afiche": true
+  },
+  "new-tech-generation": {
+   "afiche": true
+  },
+  "north-valley-almuerzo-vip": {
+   "afiche": true
+  },
+  "north-valley-main-event": {
+   "afiche": true
+  },
+  "north-valley-sunset": {
+   "afiche": true
+  },
+  "opentable": {
+   "afiche": true
+  },
+  "pena-paisana": {
+   "afiche": true
+  },
+  "pibas-startuperas": {
+   "afiche": true
+  },
+  "plugin-music-2-punta-tech-week": {
+   "afiche": true
+  },
+  "punta-bio": {
+   "afiche": true
+  },
+  "punta-golden-mood": {
+   "afiche": true
+  },
+  "roma-ai-on-board": {
+   "afiche": true
+  },
+  "sunset-arcap-urucap": {
+   "afiche": true
+  },
+  "sunset-beach-fardo": {
+   "afiche": true
+  },
+  "sunset-en-maximstore": {
+   "afiche": true
+  },
+  "surfer-founders-by-legalsurf-2027-01-12": {
+   "afiche": true
+  },
+  "tech-bloom-ferrere": {
+   "afiche": true
+  },
+  "travesia-en-kayak-a-la-isla-gorriti-2027-01-10": {
+   "afiche": true
+  },
+  "ubs-koi-ventures-private-cocktail": {
+   "afiche": true
+  },
+  "um-connects-2027": {
+   "afiche": true
+  },
+  "uruguay-networking-sessions": {
+   "afiche": true
+  },
+  "uruguay-networking-sessions-2027-01-11": {
+   "afiche": true
+  },
+  "vc-yacht": {
+   "afiche": true
+  },
+  "w-meetup": {
+   "afiche": true
+  }
+ },
+ "sumados": [
+  {
+   "id": "luma-5v0yj083",
+   "nombre": "AI Day · Cuando todos tienen IA, ¿qué marca la diferencia?",
+   "dia": "2027-01-08",
+   "hora": "17:00",
+   "hasta": "18:30",
+   "lugar": "Casa Manantial, La Barra",
+   "link": "https://luma.com/5v0yj083"
+  }
+ ]
+}

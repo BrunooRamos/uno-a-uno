@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es-UY">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour de Uno a uno</title>
+<link rel="icon" href="/icon.png">
+<style>
+/* letras */
+:root { --papel: #f0f0f0; --negro: #0b0b0f; --suave: #55555c; --fuerte: #f4581c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--papel); color: var(--negro); font: 400 1.0625rem/1.45 Archivo, system-ui, sans-serif; }
+h1, h2 { font-weight: 600; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 4.6vw, 4.25rem); }
+button, a { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--negro); outline-offset: 3px; }
+.panel { display: grid; align-content: start; gap: 1.5rem; padding: 1.5rem 1.25rem 2rem; }
+.panel > p { max-width: 34rem; }
+ol { list-style: none; border-top: 2px solid var(--negro); }
+li { border-bottom: 2px solid var(--negro); }
+li > button { display: flex; align-items: baseline; gap: .75rem; width: 100%; min-height: 3rem; padding: .7rem 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+li > button span { flex: none; width: 1.4rem; font-variant-numeric: tabular-nums; }
+li[data-hecho] > button { color: var(--suave); }
+li[data-hecho] > button span { color: transparent; position: relative; }
+li[data-hecho] > button span::before { content: ""; position: absolute; left: .1rem; top: .35rem; width: .8rem; height: .4rem; border: solid var(--negro); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+li > div { display: none; padding: 0 0 1.1rem 2.15rem; max-width: 34rem; }
+li[data-ahora] > div { display: grid; gap: .8rem; }
+li[data-ahora] > button { font-size: 1.6rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.enlace { min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+.cielo { display: grid; place-items: center; padding: 2rem 1rem; background: radial-gradient(90% 60% at 100% 25%, #86bfe8, transparent 70%), radial-gradient(80% 55% at 0% 100%, #f0907a, transparent 75%), #dcebe6; }
+iframe { display: block; width: min(390px, 100%); height: min(800px, calc(100dvh - 3rem)); border: 3px solid var(--negro); background: var(--papel); box-shadow: 14px 14px 0 rgb(28 33 102 / .28); }
+@media (min-width: 900px) {
+  body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 1fr); }
+  .panel { padding: 2.5rem 3rem 3rem; }
+  .cielo { position: sticky; top: 0; height: 100dvh; clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%); }
+}
+</style>
+<main class="panel">
+  <h1>Recorré Uno a uno</h1>
+  <p>Usá el teléfono de esta página como si fuera el tuyo. Es la app de verdad, con gente inventada. No se manda ningún mensaje ni invitación.</p>
+  <ol aria-label="Pasos"></ol>
+  <div class="acciones">
+    <a class="enlace" href="/tour/ir?a=/gente" target="_blank">Verla en computadora</a>
+    <button class="enlace" id="otra">Empezar de nuevo</button>
+  </div>
+  <p id="aviso" role="status"></p>
+</main>
+<div class="cielo"><iframe title="La app, en un teléfono" src="/tour/empezar"></iframe></div>
+<script>
+const marco = document.querySelector("iframe"), lista = document.querySelector("ol");
+const seccion = (d, texto) => [...d.querySelectorAll(".seccion h2")].some((h) => h.textContent.startsWith(texto));
+let tema, llego;
+const PASOS = [
+  { titulo: "Mirá la portada", texto: "Tocá una columna. La altura es cuánta gente ofrece ese tema.",
+    hecho: (l, d) => { const t = d.querySelector(".cuantos h2")?.textContent; tema ??= t; return l.pathname !== "/" || Boolean(t && t !== tema); } },
+  { titulo: "Entrá con Google", texto: "Tocá «Continuar con Google» y seguí con la cuenta de prueba.",
+    hecho: (l) => /^\/(como-funciona|yo|gente|eventos|reuniones)/.test(l.pathname) },
+  { titulo: "Leé cómo funciona", texto: "Son tres pantallas: para qué es, qué se pide y quién lo ve. Aparecen solo la primera vez, y después quedan en Yo.",
+    hecho: (l) => /^\/(yo|gente|eventos|reuniones)/.test(l.pathname) },
+  { titulo: "Cargá lo que falta", texto: "El nombre y el mail ya vienen de Google. El resto lo inventás: son cinco pantallas cortas.",
+    hecho: (l) => /^\/(eventos|gente|reuniones)/.test(l.pathname) },
+  { titulo: "Traé tus eventos", texto: "En Eventos, tocá «Traerlos de Google Calendar». El calendario de prueba tiene dos eventos de la agenda y una cita con el dentista: trae los dos primeros y al dentista no lo toca.", a: "/eventos",
+    hecho: (l, d) => /traidos=[1-9]/.test(l.search) && Boolean(d.querySelector(".evento")) },
+  { titulo: "Encontrá gente", texto: "Abrí Gente y tocá una columna. Vas a ver quién ofrece ese tema y quién lo busca.", a: "/gente",
+    hecho: (l) => l.pathname === "/gente" && l.search.includes("tema=") },
+  { titulo: "Juntate con alguien", texto: "Entrá a una persona. Lo primero es escribirle por WhatsApp, con el saludo ya armado (en el tour no se abre). Debajo, si abrió su agenda, le reservás 15 minutos y queda confirmado. Si no, le proponés un horario.", a: "/gente",
+    hecho: (l, d) => l.pathname === "/reuniones" && (seccion(d, "Esperando") || seccion(d, "Confirmadas")) },
+  { titulo: "Aceptá la que te llegó", texto: "Te propusieron una reunión. Abrí Reuniones y tocá «Aceptar». Ahí es cuando Google manda la invitación al calendario de los dos.", a: "/reuniones",
+    alEntrar: async (p) => {
+      const { nombre } = await (await fetch("/tour/propuesta")).json();
+      if (!nombre) return;
+      p.querySelector("p").textContent = `${nombre} te propuso una reunión. Abrí Reuniones y tocá «Aceptar». Ahí la app manda la invitación al calendario de quien haya dejado su mail.`;
+      marco.contentWindow.location.reload();
+    },
+    // Puede haber otra ya confirmada, la que se reservó en el paso anterior.
+    hecho: (l, d) => {
+      if (l.pathname !== "/reuniones") return false;
+      const falta = [...d.querySelectorAll(".reunion .boton")].some((b) => b.textContent === "Aceptar");
+      llego ||= falta;
+      return Boolean(llego && !falta && d.querySelector('.reunion[data-estado="aceptada"]'));
+    } },
+  { titulo: "Abrí tu agenda", texto: "En Reuniones, elegí desde y hasta qué hora y tocá «Continuar con Google Calendar». Te reservan solo donde no tengas nada, y tenés un link para pasar.", a: "/reuniones",
+    hecho: (l, d) => l.pathname === "/reuniones" && Boolean(d.querySelector(".tu-agenda .link")) },
+  { titulo: "Revisá tus datos", texto: "En Yo podés cambiar todo, salir o borrar tus datos.", a: "/yo",
+    hecho: (l) => l.pathname === "/yo" },
+];
+
+let ahora = -1;
+const filas = PASOS.map((p, i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<button aria-expanded="false"><span>${i + 1}</span>${p.titulo}</button><div><p>${p.texto}</p><div class="acciones"></div></div>`;
+  li.firstChild.onclick = () => abrir(i);
+  const acciones = li.querySelector(".acciones");
+  const sumar = (texto, fn) => { const b = document.createElement("button"); b.className = "enlace"; b.textContent = texto; b.onclick = fn; acciones.append(b); };
+  if (p.a) sumar("Llevame ahí", () => { marco.src = `/tour/ir?a=${p.a}`; });
+  if (i < PASOS.length - 1) sumar("Saltear", () => abrir(i + 1));
+  lista.append(li);
+  return li;
+});
+function abrir(i) {
+  ahora = i;
+  filas.forEach((f, n) => { f.toggleAttribute("data-ahora", n === i); f.firstChild.setAttribute("aria-expanded", n === i); });
+  PASOS[i]?.alEntrar?.(filas[i]);
+}
+document.querySelector("#otra").onclick = () => location.reload();
+abrir(0);
+
+setInterval(() => {
+  let l, d;
+  try { l = marco.contentWindow.location; d = marco.contentDocument; } catch { return; }
+  if (!PASOS[ahora] || d?.readyState !== "complete" || !/^http/.test(l.href) || l.pathname.startsWith("/tour") || !PASOS[ahora].hecho(l, d)) return;
+  filas[ahora].setAttribute("data-hecho", "");
+  const sigue = ahora + 1;
+  if (sigue < PASOS.length) return abrir(sigue);
+  abrir(-1);
+  document.querySelector("#aviso").textContent = "Eso es todo. Seguí tocando lo que quieras.";
+}, 400);
+</script>
+</html>

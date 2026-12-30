@@ -1,0 +1,620 @@
+[
+ {
+  "id": "apertura-ptm-week",
+  "nombre": "Apertura PTM Week",
+  "dia": "2027-01-06",
+  "hora": "20:00",
+  "hasta": "23:00",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "festival-bum-bum-2027-01-06",
+  "nombre": "Festival Bum Bum",
+  "dia": "2027-01-06",
+  "hora": "21:00",
+  "hasta": "",
+  "lugar": "Centro de Convenciones",
+  "link": "https://infonegocios.info/plus/universo-producciones-anuncia-el-bum-bum-mas-grande-de-la-historia-6-de-enero-en-pde-y-el-16-de-enero-en-el-kempes",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "bresh-2027-01-06",
+  "nombre": "Bresh",
+  "dia": "2027-01-06",
+  "hora": "23:59",
+  "hasta": "",
+  "lugar": "Open Park, La Barra",
+  "link": "https://app.entraste.com/events/bresh-pde",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "board-meeting-it-surfing",
+  "nombre": "Board Meeting: IT Surfing",
+  "dia": "2027-01-07",
+  "hora": "08:30",
+  "hasta": "10:30",
+  "lugar": "Escuela de Surf La Olla, Punta del Este",
+  "link": "https://luma.com/d2k301im"
+ },
+ {
+  "id": "bitcoin-breakfast-bemlocal",
+  "nombre": "Bitcoin Breakfast @ Bemlocal: pagos Bitcoin en la economía real",
+  "dia": "2027-01-07",
+  "hora": "09:30",
+  "hasta": "11:30",
+  "lugar": "Bemlocal (Pedragosa Sierra y San Francisco, Parada 5)",
+  "link": "https://puntabitcoin.uy/breakfast"
+ },
+ {
+  "id": "longevity-summit",
+  "nombre": "Longevity Summit",
+  "dia": "2027-01-07",
+  "hora": "10:00",
+  "hasta": "13:00",
+  "lugar": "Casa Manantial, La Barra",
+  "link": "https://luma.com/8of0o4b1"
+ },
+ {
+  "id": "ubs-koi-ventures-private-cocktail",
+  "nombre": "UBS & Koi Ventures | Private Cocktail",
+  "dia": "2027-01-07",
+  "hora": "16:30",
+  "hasta": "19:00",
+  "lugar": "Balneario Buenos Aires (dirección al registrarse)",
+  "link": "https://luma.com/vo442cbm"
+ },
+ {
+  "id": "modo-leon-regum",
+  "nombre": "Modo León: Sunset Tech & Finance (La Week abre al alza)",
+  "dia": "2027-01-07",
+  "hora": "19:00",
+  "hasta": "22:00",
+  "lugar": "Parada 8, Brava Beach, Punta del Este",
+  "link": "https://luma.com/loferhfe"
+ },
+ {
+  "id": "punta-golden-mood",
+  "nombre": "Punta Golden Mood",
+  "dia": "2027-01-07",
+  "hora": "19:00",
+  "hasta": "23:00",
+  "lugar": "La Barra (ubicación exacta al aprobarse la inscripción)",
+  "link": "https://luma.com/4frd5miu"
+ },
+ {
+  "id": "sunset-beach-fardo",
+  "nombre": "Sunset Beach",
+  "dia": "2027-01-07",
+  "hora": "19:00",
+  "hasta": "21:30",
+  "lugar": "Montoya Beach, La Barra",
+  "link": "https://luma.com/jbofiw9r"
+ },
+ {
+  "id": "plugin-music-2-punta-tech-week",
+  "nombre": "Plugin Music #2",
+  "dia": "2027-01-07",
+  "hora": "19:00",
+  "hasta": "02:00",
+  "lugar": "El Popu (Natural y popular El Popu), Juan Pedro López 1018, La Barra, Maldonado",
+  "link": "https://luma.com/r1bqi030",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "100-anos-de-mario-arroyo-2027-01-07",
+  "nombre": "100 años de Mario Arroyo",
+  "dia": "2027-01-07",
+  "hora": "19:00",
+  "hasta": "",
+  "lugar": "Museo Ralli, Beverly Hills",
+  "link": "https://estilopunta.com/mario-arroyo-100-anos-museos-ralli-punta-del-este/",
+  "tipo": "plan"
+ },
+ {
+  "id": "corrida-san-fernando-2027-01-07",
+  "nombre": "Corrida San Fernando",
+  "dia": "2027-01-07",
+  "hora": "19:30",
+  "hasta": "",
+  "lugar": "Parada 17, Mansa",
+  "link": "https://www.montevideo.com.uy/Tiempo-libre/Corrida-San-Fernando-se-agotaron-los-cupos-de-5K-y-siguen-abiertas-las-de-10K-uc986969",
+  "tipo": "plan"
+ },
+ {
+  "id": "tech-bloom-ferrere",
+  "nombre": "TECH BLOOM - Business & People en Ferrere Punta",
+  "dia": "2027-01-08",
+  "hora": "10:00",
+  "hasta": "11:30",
+  "lugar": "Ferrere, Calle 18 y Los Meros, Punta del Este",
+  "link": "https://luma.com/4y12ow4r"
+ },
+ {
+  "id": "pibas-startuperas",
+  "nombre": "Pibas Startuperas",
+  "dia": "2027-01-08",
+  "hora": "10:30",
+  "hasta": "13:30",
+  "lugar": "Montoya Beach, La Barra",
+  "link": "https://luma.com/3rvsdxo9"
+ },
+ {
+  "id": "vc-yacht",
+  "nombre": "VC yacht",
+  "dia": "2027-01-08",
+  "hora": "15:00",
+  "hasta": "19:00",
+  "lugar": "Punta del Este (dirección al registrarse)",
+  "link": "https://luma.com/q6rohbrj"
+ },
+ {
+  "id": "ai-salon-punta-del-este",
+  "nombre": "AI Salon",
+  "dia": "2027-01-08",
+  "hora": "17:00",
+  "hasta": "20:00",
+  "lugar": "San Rafael, Punta del Este",
+  "link": "https://luma.com/13f0imln"
+ },
+ {
+  "id": "lazo-sunset-session",
+  "nombre": "Punta Sunset Session by Lazo",
+  "dia": "2027-01-08",
+  "hora": "17:00",
+  "hasta": "20:00",
+  "lugar": "Punta del Este (dirección al registrarse)",
+  "link": "https://luma.com/lazo-kljr"
+ },
+ {
+  "id": "opentable",
+  "nombre": "OpenTable: Summer Edition",
+  "dia": "2027-01-08",
+  "hora": "18:00",
+  "hasta": "21:00",
+  "lugar": "Wonder Works, El Estrecho 17, Punta del Este",
+  "link": "https://luma.com/5886s0b8"
+ },
+ {
+  "id": "networking-cocktail-israel-edition",
+  "nombre": "Networking Cocktail: Israel Edition",
+  "dia": "2027-01-08",
+  "hora": "18:00",
+  "hasta": "21:30",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "um-connects-2027",
+  "nombre": "UM Connects 2027",
+  "dia": "2027-01-08",
+  "hora": "18:00",
+  "hasta": "22:00",
+  "lugar": "The Grand Hotel, Parada 10, Rambla Lorenzo Batlle Pacheco, Punta del Este",
+  "link": "https://www.um.edu.uy/actividades/um-connects-2027"
+ },
+ {
+  "id": "ai-sunset-party-caramel",
+  "nombre": "AI Sunset Party by Caramel",
+  "dia": "2027-01-08",
+  "hora": "18:30",
+  "hasta": "22:00",
+  "lugar": "Casa Manantial, Punta del Este",
+  "link": "https://luma.com/0woax90x"
+ },
+ {
+  "id": "embajada-israel",
+  "nombre": "Embajada Israel",
+  "dia": "2027-01-08",
+  "hora": "19:00",
+  "hasta": "21:00",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "sunset-en-maximstore",
+  "nombre": "Sunset en Maximstore",
+  "dia": "2027-01-08",
+  "hora": "19:00",
+  "hasta": "",
+  "lugar": "Maximstore, Gorlero y Calle 21, Punta del Este",
+  "link": "https://www.tomisalerti.com/punta-tech",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "match-point-b2c",
+  "nombre": "Match Point - B2C Edition",
+  "dia": "2027-01-08",
+  "hora": "19:30",
+  "hasta": "23:00",
+  "lugar": "Punta Ballena (dirección al confirmarse la inscripción)",
+  "link": "https://luma.com/9f2nxi7q"
+ },
+ {
+  "id": "buscando-a-shakespeare-2027-01-08",
+  "nombre": "Buscando a Shakespeare",
+  "dia": "2027-01-08",
+  "hora": "20:00",
+  "hasta": "",
+  "lugar": "Liga de Fomento",
+  "link": "https://estilopunta.com/estreno-mundial-de-buscando-a-shakespeare-en-el-bafici-26/",
+  "tipo": "plan"
+ },
+ {
+  "id": "pena-paisana",
+  "nombre": "La Peña Esteña",
+  "dia": "2027-01-08",
+  "hora": "21:00",
+  "hasta": "01:00",
+  "lugar": "Casa Paisana, La Barra",
+  "link": "https://luma.com/k46twfth"
+ },
+ {
+  "id": "k4os-2027-01-08",
+  "nombre": "K4OS",
+  "dia": "2027-01-08",
+  "hora": "21:00",
+  "hasta": "",
+  "lugar": "Open Park, La Barra",
+  "link": "https://redtickets.uy/evento/K4OS--Open-Park/34772",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "my-tribe-closing-2027-01-08",
+  "nombre": "My Tribe Closing",
+  "dia": "2027-01-08",
+  "hora": "",
+  "hasta": "",
+  "lugar": "Narbona, La Barra",
+  "link": "https://estilopunta.com/ano-nuevo-y-verano-2027-en-punta-del-este-solomun-marco-carola-adriatique-y-los-djs-internacionales-ya-confirmados/",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "desayuno-de-confianza-certenza-plaude",
+  "nombre": "Desayuno de confianza | Certenza + Plaude",
+  "dia": "2027-01-09",
+  "hora": "10:15",
+  "hasta": "12:30",
+  "lugar": "Casa Certenza, Punta del Este (dirección al aprobarse la inscripción)",
+  "link": "https://luma.com/c9n7n2cj"
+ },
+ {
+  "id": "latam-ai-builders-breakfast",
+  "nombre": "LATAM AI Builders Breakfast",
+  "dia": "2027-01-09",
+  "hora": "10:30",
+  "hasta": "12:30",
+  "lugar": "Wonder Works, El Estrecho 17, Punta del Este",
+  "link": "https://bewonderworks.com/events/latam-ai-builders-breakfast-e592af6d"
+ },
+ {
+  "id": "la-plata-no-tiene-pasaporte",
+  "nombre": "La plata no tiene pasaporte x Paisanos, Belo & Twin",
+  "dia": "2027-01-09",
+  "hora": "11:00",
+  "hasta": "14:00",
+  "lugar": "Jaureguiberry y Victoria, La Barra",
+  "link": "https://luma.com/pjed810z"
+ },
+ {
+  "id": "lazo-the-call",
+  "nombre": "The Call - Uruguay 2027",
+  "dia": "2027-01-09",
+  "hora": "12:30",
+  "hasta": "15:00",
+  "lugar": "Punta del Este (dirección al registrarse)",
+  "link": "https://luma.com/lazo-ib3s"
+ },
+ {
+  "id": "los-juegos",
+  "nombre": "Los Juegos",
+  "dia": "2027-01-09",
+  "hora": "15:00",
+  "hasta": "17:00",
+  "lugar": "Montoya Beach, La Barra",
+  "link": "https://luma.com/e9mo3wao"
+ },
+ {
+  "id": "roma-ai-on-board",
+  "nombre": "Roma AI On Board",
+  "dia": "2027-01-09",
+  "hora": "17:00",
+  "hasta": "20:00",
+  "lugar": "Puerto de Punta del Este (yate privado)",
+  "link": "https://luma.com/n5ynrq8v"
+ },
+ {
+  "id": "genia-sunset",
+  "nombre": "GenIA Sunset Challenge",
+  "dia": "2027-01-09",
+  "hora": "18:00",
+  "hasta": "21:00",
+  "lugar": "Casa Manantial, La Barra",
+  "link": "https://luma.com/nj94li9u"
+ },
+ {
+  "id": "punta-bio",
+  "nombre": "Punta Bio",
+  "dia": "2027-01-09",
+  "hora": "18:00",
+  "hasta": "21:00",
+  "lugar": "International College, Av. del Mar, Punta del Este",
+  "link": "https://puntabio.com"
+ },
+ {
+  "id": "north-valley-main-event",
+  "nombre": "North Valley Punta del Este 2027 · Main Event",
+  "dia": "2027-01-09",
+  "hora": "19:00",
+  "hasta": "01:00",
+  "lugar": "Chacra Casa Anam, Ruta 104 km 7.6, Manantiales",
+  "link": "https://northvalley.app/en/events/north-valley-punta-del-este-2027-main-event-eFq79"
+ },
+ {
+  "id": "cocktail-bienvenida",
+  "nombre": "Cocktail de Bienvenida",
+  "dia": "2027-01-09",
+  "hora": "21:00",
+  "hasta": "01:00",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "key-presenta-chris-stussy-2027-01-09",
+  "nombre": "Key presenta Chris Stussy",
+  "dia": "2027-01-09",
+  "hora": "23:00",
+  "hasta": "06:00",
+  "lugar": "Open Park, La Barra",
+  "link": "https://app.entraste.com/events/key-presenta-chris-stassy",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "candlelight-vivaldi-ed-sheeran-y-coldplay-2027-01-09",
+  "nombre": "Candlelight: Vivaldi, Ed Sheeran y Coldplay",
+  "dia": "2027-01-09",
+  "hora": "",
+  "hasta": "",
+  "lugar": "Jean Clevers Parque Hotel",
+  "link": "https://estilopunta.com/los-conciertos-candlelight-llegan-a-punta-del-este-vivaldi-coldplay-queen-y-abba-a-la-luz-de-las-velas-en-enero-y-febrero-de-2027/",
+  "tipo": "plan"
+ },
+ {
+  "id": "travesia-en-kayak-a-la-isla-gorriti-2027-01-10",
+  "nombre": "Travesía en kayak a la Isla Gorriti",
+  "dia": "2027-01-10",
+  "hora": "08:00",
+  "hasta": "11:00",
+  "lugar": "Parada 9, Mansa",
+  "link": "https://accesofacil.com/event/Travesia-en-Kayak-a-la-Isla-Gorriti-Enero-2027/info",
+  "tipo": "plan"
+ },
+ {
+  "id": "networking-con-proposito",
+  "nombre": "Networking con Propósito",
+  "dia": "2027-01-10",
+  "hora": "09:00",
+  "hasta": "11:00",
+  "lugar": "Ubicación secreta, Punta del Este",
+  "link": "https://luma.com/53a3e2ix"
+ },
+ {
+  "id": "lanzamiento-cto-club-deloitte-cubo",
+  "nombre": "Lanzamiento CTO Club - Deloitte x Cubo Itaú",
+  "dia": "2027-01-10",
+  "hora": "11:30",
+  "hasta": "13:30",
+  "lugar": "Pueblo Mío, Ruta 104 km 5, Manantiales",
+  "link": "https://cuboeventos.uy/#/e/cto-program-deloitte-x-cubo-4hnz"
+ },
+ {
+  "id": "asado-casa-paisana",
+  "nombre": "Asado en Casa Paisana",
+  "dia": "2027-01-10",
+  "hora": "12:00",
+  "hasta": "18:00",
+  "lugar": "Casa Paisana, La Barra",
+  "link": "https://eventosdenegociosargentina.com/eventos/asado-en-casa-paisana-2027-01-379384"
+ },
+ {
+  "id": "chivitech-2027",
+  "nombre": "ChiviTech 2027",
+  "dia": "2027-01-10",
+  "hora": "12:30",
+  "hasta": "16:30",
+  "lugar": "Punta del Este (dirección al registrarse)",
+  "link": "https://luma.com/3fqaxmcg"
+ },
+ {
+  "id": "el-almuerzo",
+  "nombre": "El Almuerzo",
+  "dia": "2027-01-10",
+  "hora": "13:00",
+  "hasta": "16:00",
+  "lugar": "Montoya Beach, La Barra",
+  "link": "https://luma.com/ahdyb4wa"
+ },
+ {
+  "id": "across-latam-cubo-bord",
+  "nombre": "Across LATAM - Cubo & Bord",
+  "dia": "2027-01-10",
+  "hora": "15:30",
+  "hasta": "19:00",
+  "lugar": "Pueblo Mío Club House, Ruta 104 km 5, Manantiales",
+  "link": "https://cuboeventos.uy/#/e/across-latam-cubo-bord-hj4x"
+ },
+ {
+  "id": "fiesta-de-los-20-anos-del-maca-2027-01-10",
+  "nombre": "Fiesta de los 20 años del MACA",
+  "dia": "2027-01-10",
+  "hora": "17:00",
+  "hasta": "",
+  "lugar": "MACA, Manantiales",
+  "link": "https://estilopunta.com/esculpir-la-luz-maca-20-anos-fundacion-atchugarry-10-enero-2027/",
+  "tipo": "plan"
+ },
+ {
+  "id": "new-tech-generation",
+  "nombre": "New Tech Generation 2027",
+  "dia": "2027-01-10",
+  "hora": "18:00",
+  "hasta": "21:00",
+  "lugar": "Casa La Pinduca, Beverly Hills, Punta del Este",
+  "link": "https://luma.com/lnivzxtf"
+ },
+ {
+  "id": "sunset-arcap-urucap",
+  "nombre": "Sunset ARCAP - URUCAP",
+  "dia": "2027-01-10",
+  "hora": "18:30",
+  "hasta": "21:00",
+  "lugar": "Casa Manantial, La Barra",
+  "link": "https://luma.com/aby3du9t"
+ },
+ {
+  "id": "koi-sunset-party",
+  "nombre": "Koi Ventures Sunset Party '27",
+  "dia": "2027-01-10",
+  "hora": "19:00",
+  "hasta": "05:00",
+  "lugar": "After sunset + fiesta en La Oriental",
+  "link": "https://luma.com/7w4vscal",
+  "tipo": "fiesta"
+ },
+ {
+  "id": "jorge-drexler-presenta-taraca-2027-01-10",
+  "nombre": "Jorge Drexler presenta Taracá",
+  "dia": "2027-01-10",
+  "hora": "",
+  "hasta": "",
+  "lugar": "Open Park, La Barra",
+  "link": "https://www.jorgedrexlerweb.com/",
+  "tipo": "plan"
+ },
+ {
+  "id": "uruguay-networking-sessions-2027-01-11",
+  "nombre": "Uruguay Networking Sessions",
+  "dia": "2027-01-11",
+  "hora": "10:00",
+  "hasta": "12:30",
+  "lugar": "Casa Manantial, La Barra",
+  "link": "https://luma.com/1j4tf0nx"
+ },
+ {
+  "id": "ai-payments-day",
+  "nombre": "AI Payments Day",
+  "dia": "2027-01-11",
+  "hora": "11:00",
+  "hasta": "15:00",
+  "lugar": "Tierra Restaurant, Portal Bosque, Punta del Este",
+  "link": "https://aipaymentsday.com/#edition"
+ },
+ {
+  "id": "north-valley-almuerzo-vip",
+  "nombre": "North Valley Punta del Este 2027 · Almuerzo VIP",
+  "dia": "2027-01-11",
+  "hora": "12:00",
+  "hasta": "14:30",
+  "lugar": "Chacra Casa Anam, Ruta 104 km 7.6, Manantiales",
+  "link": "https://northvalley.app/en/events/north-valley-punta-del-este-2027-vip-lunch-6Rak1"
+ },
+ {
+  "id": "lanzamiento-150-ciudades-nativas-ia",
+  "nombre": "Lanzamiento 150 Ciudades Nativas de la IA",
+  "dia": "2027-01-11",
+  "hora": "14:00",
+  "hasta": "15:00",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "main-event",
+  "nombre": "Punta Tech Meetup '27 · Main Event",
+  "dia": "2027-01-11",
+  "hora": "18:00",
+  "hasta": "",
+  "lugar": "MACA (Museo de Arte Contemporáneo Atchugarry), Manantiales",
+  "link": "https://redtickets.uy/evento/Punta-Tech-Meetup-2027/33528/"
+ },
+ {
+  "id": "w-meetup",
+  "nombre": "W Meetup",
+  "dia": "2027-01-11",
+  "hora": "20:30",
+  "hasta": "21:30",
+  "lugar": "",
+  "link": "https://www.puntameetup.com/#side-events"
+ },
+ {
+  "id": "surfer-founders-by-legalsurf-2027-01-12",
+  "nombre": "Surfer founders by legalsurf",
+  "dia": "2027-01-12",
+  "hora": "10:00",
+  "hasta": "",
+  "lugar": "Playa Brava",
+  "link": "https://luma.com/e3iax5wz"
+ },
+ {
+  "id": "uruguay-networking-sessions",
+  "nombre": "Uruguay Networking Sessions: VCs, founders & tech ecosystem",
+  "dia": "2027-01-12",
+  "hora": "12:30",
+  "hasta": "16:00",
+  "lugar": "Casa Manantial, La Barra",
+  "link": "https://luma.com/7vzr8el1"
+ },
+ {
+  "id": "founders-investors-sunset-connect",
+  "nombre": "Founders & Investors Sunset Connect | Latin Leap VC x TripWip",
+  "dia": "2027-01-12",
+  "hora": "17:00",
+  "hasta": "20:00",
+  "lugar": "Punta del Este",
+  "link": "https://luma.com/asc9cx54"
+ },
+ {
+  "id": "chill-down-human-side-of-innovation",
+  "nombre": "Chill Down: The Human Side of Innovation",
+  "dia": "2027-01-12",
+  "hora": "17:00",
+  "hasta": "23:00",
+  "lugar": "Big Bang Nature Stays, Sauce de Portezuelo",
+  "link": "https://luma.com/gpvu5y0r"
+ },
+ {
+  "id": "north-valley-sunset",
+  "nombre": "North Valley Punta del Este 2027 / Sunset",
+  "dia": "2027-01-12",
+  "hora": "18:00",
+  "hasta": "21:00",
+  "lugar": "Ubicación secreta",
+  "link": "https://northvalley.app/en/events/north-valley-punta-del-este-2027-sunset-b2UUw"
+ },
+ {
+  "id": "radar-live-show",
+  "nombre": "Radar Live Show",
+  "dia": "2027-01-12",
+  "hora": "19:00",
+  "hasta": "21:00",
+  "lugar": "Beach Club de El Nido, Punta del Este",
+  "link": "https://eventos.elobservador.com.uy/radarliveshow"
+ },
+ {
+  "id": "alina-vc-dinner",
+  "nombre": "Alina VC Circle Dinner",
+  "dia": "2027-01-12",
+  "hora": "20:00",
+  "hasta": "00:00",
+  "lugar": "",
+  "link": "https://alina.vc/"
+ },
+ {
+  "id": "llm-native-pde-27",
+  "nombre": "LLM Native PDE '27",
+  "dia": "2027-01-12",
+  "hora": "20:00",
+  "hasta": "01:00",
+  "lugar": "Zona de Aidy Grill, Punta del Este (dirección al aprobarse la inscripción)",
+  "link": "https://luma.com/d45jtbpm"
+ }
+]

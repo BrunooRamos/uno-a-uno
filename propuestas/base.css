@@ -1,0 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Chivo+Mono:wght@400;500&family=Grenze:wght@400;500;600&display=swap");
+/* Tres paletas. pt: medida en puntatech.org. maiz: la de Bruno, con su naranja. cruce: el cielo de Punta Tech sin violeta, con menta, verde agua, rosa y naranja del maíz. */
+:root, [data-pal="cruce"] { --papel:#f0f0f0; --tinta:#0b0b0f; --noche:#1c2166; --fuerte:#f4581c; --sol:#f6f1e6; --s1:#86bfe8; --s2:#dcebe6; --s3:#f0907a;
+  --c1:#86bfe8; --c2:#f0836b; --c3:#1c2166; --c4:#cae0d6; --c5:#54a897; --c6:#dbb4d0; --t1:#0b0b0f; --t2:#0b0b0f; --t3:#f0f0f0; --t4:#0b0b0f; --t5:#0b0b0f; --t6:#0b0b0f; }
+[data-pal="pt"] { --papel:#f0f0f0; --tinta:#0b0b0f; --noche:#1c2166; --fuerte:#8b66e8; --sol:#f0eeea; --s1:#7db6e6; --s2:#d2e6e6; --s3:#dc8c80;
+  --c1:#7db6e6; --c2:#d9786a; --c3:#1c2166; --c4:#cfe4e8; --c5:#8b66e8; --c6:#e6bdb5; }
+[data-pal="maiz"] { --papel:#f3f6f2; --tinta:#14211d; --noche:#31574f; --fuerte:#f4581c; --sol:#f7f3e4; --s1:#8cc7b9; --s2:#dfece4; --s3:#dbb4d0;
+  --c1:#54a897; --c2:#dbb4d0; --c3:#6c354e; --c4:#cae0d6; --c5:#f4581c; --c6:#31574f; --t6:#f3f6f2; }
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { -webkit-text-size-adjust:100%; background:var(--papel); }
+body { color:var(--tinta); font:400 17px/1.4 Archivo,sans-serif; -webkit-tap-highlight-color:transparent; min-height:100svh; }
+button,select,input { font:inherit; color:inherit; background:none; border:0; border-radius:0; cursor:pointer; touch-action:manipulation; text-align:inherit; }
+a { color:inherit; } ul { list-style:none; }
+:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+.grano { position:relative; isolation:isolate; }
+.grano::after { content:""; position:absolute; inset:0; z-index:-1; background:url(grano.png); mix-blend-mode:overlay; pointer-events:none; }
+.grano > .piso { z-index:-2; }
+[data-t="inversion"]{--c:var(--c1);--t:var(--t1)} [data-t="clientes"]{--c:var(--c2);--t:var(--t2)} [data-t="socios"]{--c:var(--c3);--t:var(--t3)}
+[data-t="equipo"]{--c:var(--c4);--t:var(--t4)} [data-t="producto"]{--c:var(--c5);--t:var(--t5)} [data-t="consejo"]{--c:var(--c6);--t:var(--t6)}
+.oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }

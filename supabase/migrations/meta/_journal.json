@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798638593181,
+      "tag": "20261230134953_inicial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798638593537,
+      "tag": "20261230134954_cerrar_api_publica",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798639052460,
+      "tag": "20261230135732_cancelada_por",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798647652865,
+      "tag": "20261230162052_eventos_y_especialidad",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798648250411,
+      "tag": "20261230163050_correo_e_invitaciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798650284691,
+      "tag": "20261230170444_entrar_con_google",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798663589058,
+      "tag": "20261230204629_agendas_abiertas",
+      "breakpoints": true
+    }
+  ]
+}

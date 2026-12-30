@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>3, El día</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Qué manda: el calendario. La semana entera es la portada y va de la mañana a la noche. La hora se elige arrastrando el sol. */
+body { font-size:17px; font-stretch:100%; }
+.num,h1,h2,.nom { font-stretch:62%; font-weight:600; letter-spacing:-.02em; line-height:.86; }
+[data-d="6"]{--b:var(--s1);--x:var(--tinta)} [data-d="7"]{--b:color-mix(in srgb,var(--s1) 55%,var(--s2));--x:var(--tinta)} [data-d="8"]{--b:var(--s2);--x:var(--tinta)} [data-d="9"]{--b:var(--sol);--x:var(--tinta)} [data-d="10"]{--b:color-mix(in srgb,var(--s3) 48%,var(--sol));--x:var(--tinta)} [data-d="11"]{--b:var(--s3);--x:var(--tinta)} [data-d="12"]{--b:var(--noche);--x:#f0f0f0}
+.tapa { display:flex; flex-direction:column; min-height:100svh; }
+.alto { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.9rem 1.25rem; background:var(--tinta); color:var(--papel); } .alto h1 { font-size:1.9rem; line-height:.95; } .alto button { padding:.75rem 1rem; background:var(--papel); color:var(--tinta); font-weight:600; white-space:nowrap; }
+.semana { flex:1; display:flex; flex-direction:column; } .semana li { flex:1 1 4.6rem; display:flex; } .semana li[data-d="11"] { flex:1.75 1 7rem; }
+.semana a { flex:1; display:grid; grid-template-columns:5.6rem 1fr; align-items:center; padding:.35rem 1.25rem; background:var(--b); color:var(--x); text-decoration:none; overflow:hidden; }
+.semana .num { font-size:5.2rem; margin-top:.02em; } .semana [data-d="11"] .num { font-size:8.6rem; } .semana [data-d="11"] a { grid-template-columns:7.8rem 1fr; }
+.semana b { display:block; font-size:1.25rem; line-height:1.1; letter-spacing:-.02em; font-weight:600; } .semana .quien { display:none; } .semana .main { display:block; margin-top:.3rem; font-weight:600; }
+.semana a:hover .num { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.06em; }
+/* un día */
+.dia { background:var(--b); color:var(--x); padding:1rem 1.25rem 1.5rem; } .dia .num { display:block; font-size:min(76vw,19rem); margin:.16em 0 .02em -.04em; line-height:.74; } .dia h1 { font-size:2.75rem; margin-top:1.4rem; } .dia p { margin-top:.4rem; }
+.tira { display:grid; grid-template-columns:repeat(7,1fr); margin:0 -1.25rem; } .tira a,.tira button { padding:.7rem 0; text-align:center; font-weight:600; text-decoration:none; } .tira [aria-current],.tira [aria-pressed="true"] { background:var(--tinta); color:var(--papel); } .tira [data-d="12"][aria-current] { background:#f0f0f0; color:var(--tinta); } .tira :disabled { opacity:.3; cursor:default; }
+.volver { display:inline-block; padding:.4rem 0 .8rem; font-weight:600; text-underline-offset:.2em; }
+.lista { padding:0 1.25rem 4rem; } .lista a { display:block; padding:1.15rem 0 1.25rem; border-bottom:2px solid; text-decoration:none; } .nom { font-size:2.6rem; } .lista p { margin-top:.4rem; } .lista a:hover .nom { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:.1em; }
+.sirve { font-weight:600; }
+/* la hora */
+.hora { position:relative; display:flex; flex-direction:column; min-height:100svh; color:var(--x); background:linear-gradient(var(--h1),var(--hm) 46%,var(--hl) 72%,var(--h2)); overflow:hidden; padding:1rem 1.25rem 0; }
+.hora h1 { font-size:clamp(3.4rem,16vw,4.4rem); } .hora > p { margin-top:.7rem; max-width:24em; } .campo { position:relative; flex:1; min-height:17rem; margin:0 -1.25rem; }
+.campo i { position:absolute; width:8.5rem; aspect-ratio:1; margin:0 0 -4.25rem -4.25rem; border-radius:50%; background:url(grano.png) var(--cs); background-blend-mode:overlay; } .campo input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:grab; touch-action:pan-y; } .campo input:active { cursor:grabbing; } .campo:has(:focus-visible) i { outline:3px solid; outline-offset:4px; }
+.campo output,.campo small { color:var(--tinta); } .campo output { position:absolute; left:1.25rem; bottom:.1em; font-size:min(37vw,9.5rem); pointer-events:none; } .campo small { position:absolute; right:1.25rem; bottom:1.4rem; font-size:1rem; font-weight:600; pointer-events:none; }
+.suelo { position:relative; margin:0 -1.25rem; padding:0 1.25rem 1.25rem; background:var(--papel); color:var(--tinta); } .suelo .tira { border-bottom:2px solid; margin-bottom:1rem; }
+.ir { display:block; width:100%; padding:1.15rem 1rem; background:var(--tinta); color:var(--papel); font-weight:600; font-size:1.125rem; text-align:center; } .ir + .ir { background:none; color:inherit; padding-bottom:.2rem; text-decoration:underline; text-underline-offset:.2em; }
+@media (min-width:52rem) {
+  .alto { padding:1.25rem 2rem; } .alto h1 { font-size:3.25rem; } .alto button { font-size:1.125rem; padding:1rem 1.5rem; } .tapa { height:100vh; min-height:42rem; }
+  .semana { flex-direction:row; min-height:0; } .semana li { flex:1 1 0; min-width:0; } .semana li[data-d="11"] { flex:1.8 1 0; } .semana a,.semana [data-d="11"] a { display:flex; flex-direction:column; align-items:stretch; padding:1.5rem 1.1rem 1.5rem; }
+  .semana .num { font-size:min(13vw,13rem); margin-left:-.04em; } .semana [data-d="11"] .num { font-size:min(24vw,25rem); line-height:.8; } .semana b { margin-top:1.1rem; font-size:1.5rem; } .semana .quien { display:block; margin-top:auto; font-size:1.0625rem; line-height:1.45; } .semana .main { font-size:1.25rem; }
+  .dos { display:grid; grid-template-columns:38% 1fr; min-height:100vh; } .dia { position:sticky; top:0; height:100vh; padding:1.5rem 2.25rem; display:flex; flex-direction:column; } .dia .num { font-size:min(38vw,34rem); margin:auto 0 .06em -.04em; } .dia h1 { font-size:4.5rem; margin-top:0; } .dia .tira { margin:0 -.8rem; }
+  .lista { padding:1.5rem 3rem 5rem; } .lista a { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:baseline; } .nom { font-size:3.5rem; } .lista p { margin:0; } .lista p + p { margin-top:.35rem; }
+  .hora { padding:1.5rem 2.25rem 0; } .hora h1 { font-size:7.5rem; } .hora > p { font-size:1.375rem; } .campo { margin:0 -2.25rem; } .campo i { width:15rem; margin:0 0 -7.5rem -7.5rem; } .campo output { left:2.25rem; font-size:min(24vw,40vh); } .campo small { right:2.25rem; font-size:1.25rem; }
+  .suelo { margin:0 -2.25rem; padding:1.25rem 2.25rem; display:grid; grid-template-columns:1fr auto auto; gap:1rem; align-items:center; } .suelo .tira { margin:0; border:0; max-width:34rem; } .ir { width:auto; padding-inline:2rem; } .ir + .ir { padding-bottom:1.15rem; }
+}
+</style>
+<main id="app"></main>
+<script src="base.js"></script>
+<script>
+const nombre = n => DIAS.find(d => d.n === n).d, dia = n => orden(GENTE.filter(p => p.dias.includes(n))), utiles = n => dia(n).filter(p => cruce(p).pts), tira = (n, x) => DIAS.map(d => x(d.n, d.n === n)).join('');
+const volver = '<a class="volver" href="#">La semana</a>'; let ultimo = 11;
+const mezcla = (a, b, p) => `color-mix(in srgb,${a},${b} ${Math.max(0, Math.min(100, Math.round(p)))}%)`;
+rutas({
+  ''(app) {
+    app.innerHTML = `<div class="tapa"><header class="alto"><h1>¿Qué día te juntás en Punta Tech?</h1><button>Sumarme</button></header><ul class="semana">${DIAS.map(d => `<li data-d="${d.n}"><a class="grano" href="#d/${d.n}"><span class="num">${d.n}</span><span><b>${d.d}</b>${d.n === 11 ? '<span class="main">Evento principal en MACA</span>' : ''}${dia(d.n).length} personas</span><span class="quien">${utiles(d.n).slice(0, d.n === 11 ? 7 : 5).map(p => p.nombre).join('<br>')}</span></a></li>`).join('')}</ul></div>`;
+  },
+  d(app, x) {
+    const n = +x || 11, g = dia(n); ultimo = n;
+    app.innerHTML = `<div class="dos"><section class="dia grano" data-d="${n}">${volver}<nav class="tira" aria-label="Días">${tira(n, (d, si) => `<a href="#d/${d}" data-d="${d}" ${si ? 'aria-current="page"' : ''}>${d}</a>`)}</nav><span class="num" aria-hidden="true">${n}</span><h1>${nombre(n)} ${n}</h1><p>${g.length} personas en Punta${n === 11 ? '. Evento principal en MACA' : ''}.</p></section><ul class="lista">${g.slice(0, 16).map(p => `<li><a href="#p/${p.id}"><h2 class="nom">${p.nombre}</h2><div><p>${p.hace}</p>${razones(p).slice(0, 1).map(r => `<p class="sirve">${r}</p>`).join('')}</div></a></li>`).join('')}</ul></div>`;
+  },
+  p(app, x) {
+    const p = GENTE[+x] ?? GENTE[0]; let d = p.dias.includes(ultimo) ? ultimo : (cruce(p).d[0] ?? p.dias[0]), h = 4;
+    app.innerHTML = `<section class="hora"><div>${volver}</div><h1>${p.nombre}</h1><p>${razones(p).join(' ') || p.hace}</p><div class="campo"><i></i><output class="num"></output><small>Arrastrá el sol</small><input type="range" min="0" max="23" value="${h}" aria-label="Hora"></div><div class="suelo"><div class="tira" role="group" aria-label="Día">${tira(d, (n, si) => `<button data-n="${n}" aria-pressed="${si}" ${p.dias.includes(n) ? '' : 'disabled'}>${n}</button>`)}</div><button class="ir"></button><button class="ir">Escribirle por WhatsApp</button></div></section>`;
+    const s = app.querySelector('.hora'), r = app.querySelector('input'), sol = app.querySelector('i');
+    const pinta = () => { h = +r.value; const a = (h + 7) / 30 * Math.PI, noche = (h - 15) / 8 * 92; s.style.setProperty('--h1', mezcla('var(--s1)', 'var(--noche)', noche)); const t = Math.max(0, (h - 9) / 14); s.style.setProperty('--hm', mezcla('color-mix(in srgb,var(--s1) 60%,var(--s2))', 'var(--s1)', t * 90)); s.style.setProperty('--hl', mezcla('var(--s2)', 'var(--sol)', t * 100)); s.style.setProperty('--h2', mezcla('var(--s2)', 'var(--s3)', t * 110)); s.style.setProperty('--x', noche > 45 ? '#f0f0f0' : 'var(--tinta)'); s.style.setProperty('--cs', mezcla('var(--sol)', 'var(--fuerte)', t * 95)); sol.style.left = 10 + h / 23 * 80 + '%'; sol.style.bottom = Math.sin(a) * 62 + '%'; app.querySelector('output').textContent = HORAS[h]; r.setAttribute('aria-valuetext', HORAS[h]); app.querySelector('.ir').textContent = `Proponer ${nombre(d).toLowerCase()} ${d}, ${HORAS[h]}`; };
+    r.oninput = () => { app.querySelector('small').hidden = true; pinta(); }; app.querySelectorAll('.tira button').forEach(b => b.onclick = () => { d = +b.dataset.n; app.querySelectorAll('.tira button').forEach(o => o.setAttribute('aria-pressed', o === b)); pinta(); }); pinta();
+  },
+});
+</script></html>

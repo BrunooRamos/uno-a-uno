@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>2, La frase</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Qué manda: una oración. Se completa tocando las palabras, y la lista de abajo contesta en el momento. */
+main { overflow-x:clip; }
+body { font-family:Grenze,serif; font-size:21px; line-height:1.25; }
+.arriba { background:var(--c1); padding:1.25rem 1.25rem 3.25rem; }
+.sobre { display:flex; justify-content:space-between; font:600 1rem/1 Archivo; }
+.frase { margin-top:2rem; font-weight:500; font-size:clamp(3rem,13.2vw,3.9rem); line-height:1.1; letter-spacing:-.015em; }
+.hueco { --f:var(--tinta); padding:0 .13em; background:linear-gradient(var(--f),var(--f)) 0 62%/100% 74% no-repeat; color:var(--papel); cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.hueco[role]:hover,.hueco[aria-expanded="true"] { --f:var(--fuerte); color:var(--tinta); }
+.opciones { display:flex; flex-wrap:wrap; gap:.4rem; margin:1.25rem 0 0; } .opciones button { padding:.3rem .7rem .45rem; border:2px solid; font:500 1.5rem/1.1 Grenze; } .opciones [aria-pressed="true"] { background:var(--tinta); color:var(--papel); border-color:var(--tinta); }
+.cinta { position:sticky; top:0; z-index:3; display:flex; justify-content:space-between; align-items:center; gap:1rem; width:104%; margin:-1.9rem -2% 0; padding:.9rem calc(2% + 1.25rem); background:var(--tinta); color:var(--papel); transform:rotate(-1.6deg); font:600 1.125rem/1.2 Archivo; letter-spacing:-.02em; } .cinta button { text-decoration:underline; text-underline-offset:.2em; font-weight:600; white-space:nowrap; }
+.gente { padding:1.75rem 1.25rem 4rem; } .gente li + li { margin-top:1.9rem; }
+.gente a { text-decoration:none; font-size:1.9rem; line-height:1.16; letter-spacing:-.01em; display:block; } .gente b { font-weight:600; } .gente small { display:block; margin-top:.4rem; font:400 1rem/1.4 Archivo; letter-spacing:0; }
+.gente mark { --f:var(--c2); background:linear-gradient(var(--f),var(--f)) 0 64%/100% 72% no-repeat; color:var(--t2); padding:0 .1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .gente mark.l { --f:var(--c4); color:var(--t4); } .gente a:hover b { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.1em; }
+.gente li.no { opacity:.5; }
+/* persona */
+.una { min-height:100svh; padding:1.25rem 1.25rem 7rem; background:var(--c2); color:var(--t2); } .una .volver { font:600 1rem/1 Archivo; text-underline-offset:.2em; }
+.una .frase { font-size:clamp(2.75rem,12vw,3.6rem); } .una .frase p + p { margin-top:.45em; }
+.hueco select { appearance:none; background:none; color:inherit; font:inherit; letter-spacing:inherit; field-sizing:content; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:.12em; } .hueco select option { font:16px Archivo; color:#000; background:#fff; }
+.hueco:has(input) { background:none; padding:0; } .hueco input { width:6.2em; max-width:100%; height:1em; padding:0 .13em .06em; background:var(--tinta); color:inherit; font:inherit; line-height:1; letter-spacing:inherit; vertical-align:-.16em; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:.12em; } .hueco input::placeholder { color:inherit; opacity:.75; }
+.hacer { position:fixed; inset:auto 0 0; display:flex; background:var(--tinta); color:var(--papel); font:600 1.125rem/1.2 Archivo; } .hacer button { flex:1; padding:1.35rem 1rem; text-align:center; font-weight:600; } .hacer button + button { flex:.7; border-left:2px solid #555; }
+@media (min-width:52rem) {
+  .arriba { padding:1.75rem 3.5rem 5rem; min-height:72vh; } .frase { font-size:clamp(5.5rem,9.4vw,11rem); line-height:1.04; margin-top:6vh; max-width:9.4em; } .opciones button { font-size:2.25rem; padding:.35rem 1rem .6rem; } .opciones { gap:.6rem; margin-top:2rem; }
+  .cinta { padding:1.2rem calc(2% + 3.5rem); font-size:1.5rem; margin-top:-2.6rem; transform:rotate(-1deg); }
+  .gente { padding:4rem 3.5rem 6rem; } .gente ul { columns:2; column-gap:4rem; } .gente li { break-inside:avoid; padding-bottom:2.75rem; } .gente li + li { margin-top:0; } .gente a { font-size:2.6rem; line-height:1.1; } .gente small { font-size:1.0625rem; }
+  .una { padding:1.75rem 3.5rem 8rem; } .una .frase { font-size:clamp(4.5rem,7.4vw,8.5rem); max-width:12em; }
+  .hacer button { font-size:1.375rem; }
+}
+</style>
+<main id="app"></main>
+<script src="base.js"></script>
+<script>
+const estado = { busco:['inversion'], ofrezco:['producto'], dias:[9,10,11] }; let abierto = '';
+const B = { ...Object.fromEntries(TEMAS.map(t => [t.id, t.algo])), socios:'con quién asociarme', equipo:'gente para mi equipo', producto:'quien construya' };
+const O = { inversion:'invertir', clientes:'presentar clientes', socios:'asociarme', equipo:'sumarme a un equipo', producto:'construir producto', consejo:'dar una mano' };
+const h = (k, txt) => `<span class="hueco" role="button" tabindex="0" data-k="${k}" aria-expanded="${abierto === k}">${txt}</span>`;
+rutas({
+  ''(app) {
+    app.innerHTML = `<section class="arriba grano"></section><div class="cinta" role="status"></div><section class="gente"><ul></ul></section>`;
+    const pinta = () => {
+      const ops = abierto === 'dias' ? DIAS.map(d => [d.n, `${d.d.toLowerCase()} ${d.n}`]) : abierto ? TEMAS.map(t => [t.id, (abierto === 'busco' ? B : O)[t.id]]) : [];
+      app.querySelector('.arriba').innerHTML = `<div class="sobre"><span>Uno a uno</span><span>Punta Tech, 6 al 12 de enero</span></div><h1 class="frase">Busco ${h('busco', lista(estado.busco.map(t => B[t])))} y puedo ${h('ofrezco', lista(estado.ofrezco.map(t => O[t])))}. Estoy el ${h('dias', lista([...estado.dias].sort((a,b) => a-b)))}.</h1>` + (abierto ? `<div class="opciones">${ops.map(([v, x]) => `<button data-v="${v}" aria-pressed="${estado[abierto].includes(v)}">${x}</button>`).join('')}</div>` : '');
+      const yo = { ...estado }, g = orden(GENTE, yo).filter(p => cruce(p, yo).pts && cruce(p, yo).d.length);
+      app.querySelector('.cinta').innerHTML = `<span>${g.length === 1 ? '1 persona te sirve' : g.length + ' personas te sirven'}</span><button>Sumarme</button>`;
+      app.querySelector('.gente ul').innerHTML = g.slice(0, 14).map(p => { const c = cruce(p, yo), m = (a, si, k, cl) => lista(a.map(t => si.includes(t) ? `<mark class="${cl}">${T[t][k]}</mark>` : T[t][k])); return `<li><a href="#p/${p.id}"><b>${p.nombre}</b> ${m(p.ofrezco, c.s, 'hace', '')} y busca ${m(p.busco, c.l, 'algo', 'l')}.<small>${p.hace} Coinciden el ${lista(c.d)}.</small></a></li>`; }).join('');
+      app.querySelectorAll('.hueco').forEach(b => { b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; b.onclick = e => { abierto = abierto === b.dataset.k ? '' : b.dataset.k; pinta(); if (!e.detail) app.querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll:true }); }; });
+      app.querySelectorAll('.opciones button').forEach(b => b.onclick = () => { const v = abierto === 'dias' ? +b.dataset.v : b.dataset.v, a = estado[abierto], i = a.indexOf(v); if (i >= 0) { if (a.length > 1) a.splice(i, 1); } else { a.push(v); if (abierto !== 'dias' && a.length > 2) a.shift(); } pinta(); });
+    };
+    pinta();
+  },
+  p(app, x) {
+    const p = GENTE[+x] ?? GENTE[0], c = cruce(p, estado), dias = c.d.length ? c.d : p.dias;
+    app.innerHTML = `<section class="una grano"><a class="volver" href="#">Volver a la lista</a><div class="frase"><p>${p.nombre} ${lista(p.ofrezco.map(t => T[t].hace))}. Busca ${lista(p.busco.map(t => T[t].algo))}.</p><p>Verme con ${p.pila} el <span class="hueco"><select aria-label="Día">${dias.map(d => `<option>${DIAS.find(q => q.n === d).d.toLowerCase()} ${d}</option>`).join('')}</select></span> a las <span class="hueco"><select aria-label="Hora">${HORAS.map(q => `<option ${q === '11:00' ? 'selected' : ''}>${q}</option>`).join('')}</select></span> en <span class="hueco"><input aria-label="Lugar" placeholder="un café"></span></p></div></section><div class="hacer"><button>Proponer</button><button>WhatsApp</button></div>`;
+  },
+});
+</script></html>

@@ -1,0 +1,79 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>1, Prismas</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Qué manda: los datos con volumen. Cada prisma es un tema y su altura, cuánta gente lo ofrece. */
+body { font-size:17px; }
+h1,h2,h3,.tit { font-weight:600; letter-spacing:-.035em; line-height:.96; text-wrap:balance; }
+.cielo { background:radial-gradient(90% 60% at 100% 25%,var(--s1),transparent 70%),radial-gradient(80% 55% at 0% 100%,var(--s3),transparent 75%),var(--s2); }
+.hero { display:flex; flex-direction:column; min-height:min(100svh,54rem); padding:1.25rem 1.25rem 0; overflow:hidden; }
+.sol { position:absolute; z-index:-1; width:19rem; aspect-ratio:1; border-radius:50%; background:var(--sol); left:-3.5rem; top:6.5rem; }
+.hero h1 { margin-top:2.25rem; font-size:clamp(3rem,13.6vw,4rem); }
+.hero p { margin-top:1rem; max-width:19em; font-size:1.125rem; }
+.boton { display:inline-block; padding:1rem 1.5rem; background:var(--tinta); color:var(--papel); font-weight:600; font-size:1.0625rem; text-decoration:none; text-align:center; }
+.boton:active { transform:translateY(2px); } .hero .boton { margin-top:1.25rem; align-self:flex-start; }
+.boton.claro { background:none; color:inherit; box-shadow:inset 0 0 0 2px currentColor; }
+.prismas { display:block; width:calc(100% + 2.5rem); margin:auto -1.25rem 0; overflow:visible; }
+.pr { cursor:pointer; outline:none; } .pr .cuerpo { transition:transform .45s cubic-bezier(.2,1.5,.4,1); } .pr:hover .cuerpo { transform:translateY(-6px); } .pr[aria-pressed="true"] .cuerpo { transform:translateY(-22px); }
+.pr:focus-visible .cuerpo { stroke:var(--tinta); stroke-width:2; }
+.pr text { font:600 14px Archivo; letter-spacing:-.02em; fill:var(--tinta); text-anchor:middle; } .pr[aria-pressed="true"] text { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
+.abajo { position:relative; margin-top:-5vw; padding:calc(5vw + 2.25rem) 1.25rem 4rem; background:var(--papel); clip-path:polygon(0 0,100% 5vw,100% 100%,0 100%); }
+.abajo h2 { font-size:2.5rem; } .abajo > p { margin-top:.6rem; }
+.fila { display:block; padding:1.1rem 0 1.2rem; border-top:2px solid var(--tinta); text-decoration:none; } ul { margin-top:1.75rem; } li:last-child .fila { border-bottom:2px solid; }
+.fila .tit { font-size:1.875rem; } .fila p { margin-top:.35rem; } .marca { display:inline; padding:.05em .35em .1em; background:var(--tinta); color:var(--papel); font-weight:600; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.fila:hover .tit { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:.12em; }
+/* persona */
+.noche { background:var(--noche); color:#f0f0f0; padding:1.25rem 1.25rem 0; overflow:hidden; } .noche h1 { margin-top:1.75rem; font-size:clamp(3.25rem,15vw,4.5rem); } .noche p { margin-top:.9rem; font-size:1.1875rem; max-width:22em; }
+.volver { display:inline-block; padding:.4rem 0; font-weight:600; text-underline-offset:.2em; }
+.noche svg text { font:600 15px Archivo; fill:#f0f0f0; text-anchor:middle; }
+.porque { display:grid; gap:.8rem; font-size:1.625rem; line-height:1.08; letter-spacing:-.025em; font-weight:600; }
+.dias { display:grid; grid-template-columns:repeat(7,1fr); margin:2rem 0 1.5rem; border:2px solid; } .dias span { padding:.55rem 0; text-align:center; font-size:.8125rem; } .dias b { display:block; font-size:1.5rem; line-height:1; letter-spacing:-.03em; } .dias span+span { border-left:2px solid var(--tinta); } .dias .si { background:var(--tinta); color:var(--papel); } .dias .no { opacity:.35; }
+.actos { display:grid; gap:.75rem; }
+@media (min-width:52rem) {
+  .hero { min-height:min(100vh,60rem); padding:1.75rem 3.5rem 0; } .hero h1 { font-size:clamp(5rem,8.2vw,9rem); max-width:5.4em; margin-top:7vh; position:relative; } .hero p { font-size:1.375rem; }
+  .prismas { position:absolute; right:0; bottom:0; width:62%; margin:0; z-index:-1; } .sol { width:44vw; left:16vw; top:18vh; }
+  .abajo { padding-inline:3.5rem; display:grid; grid-template-columns:4fr 8fr; column-gap:3rem; } .abajo h2 { font-size:4.5rem; } .abajo > ul { grid-column:2; grid-row:1/4; margin:0; } .abajo > p { font-size:1.25rem; align-self:start; }
+  .fila { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:baseline; } .fila .tit { font-size:2.75rem; } .fila p { margin:0; } .fila p + p { margin-top:.4rem; }
+  .noche { display:grid; grid-template-columns:1fr 46%; padding-inline:3.5rem; min-height:34rem; } .noche h1 { font-size:clamp(5rem,8vw,8.5rem); } .noche p { font-size:1.5rem; } .noche svg { align-self:end; margin-bottom:5vw; }
+  .ficha { grid-template-columns:1fr 1fr; } .ficha .porque { font-size:2.5rem; } .ficha > div:last-child { grid-column:2; } .dias { margin-top:0; }
+}
+</style>
+<main id="app"></main>
+<script src="base.js"></script>
+<script>
+const mez = (c, con, p) => `color-mix(in srgb,${c},${con} ${p}%)`;
+// La sombra oscurece cada color dentro de su propio tono; si se mezcla con el azul, se va al violeta.
+const sombra = (c, k) => `oklch(from ${c} calc(l*${k}) calc(c*1.12 + .012) h)`;
+// Un prisma de tres caras con una sola luz, de arriba a la derecha. Sombra hacia la izquierda.
+function prisma(x, y, w, h, c, id) {
+  const d = w * .56, P = a => a.map(q => q.join(',')).join(' '), L = [[x,y],[x-w,y-d],[x-w,y-d-h],[x,y-h]], R = [[x,y],[x+w,y-d],[x+w,y-d-h],[x,y-h]], A = [[x,y-h],[x-w,y-d-h],[x,y-2*d-h],[x+w,y-d-h]];
+  return `<polygon points="${P([[x,y],[x-w,y-d],[x-w*2.6,y-d*.15],[x-w*1.55,y+d*.95]])}" style="fill:var(--noche);opacity:.28;filter:blur(${w*.13}px)"/>
+  <g class="cuerpo"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${sombra(c,.56)}"/><stop offset=".42" style="stop-color:${sombra(c,.78)}"/><stop offset="1" style="stop-color:${sombra(c,.44)}"/></linearGradient></defs>
+  <polygon points="${P(L)}" fill="url(#g${id})"/><polygon points="${P(R)}" style="fill:${sombra(c,.96)}"/><polygon points="${P(A)}" style="fill:${mez(c,'#fff',34)}"/>
+  <polygon points="${P(L)}" fill="url(#gr)" style="mix-blend-mode:overlay"/><polygon points="${P(R)}" fill="url(#gr)" style="mix-blend-mode:overlay"/><polygon points="${P(A)}" fill="url(#gr)" style="mix-blend-mode:overlay"/></g>`;
+}
+const GR = '<pattern id="gr" width="180" height="180" patternUnits="userSpaceOnUse"><image href="grano.png" width="180" height="180"/></pattern>';
+const COL = t => `var(--c${TEMAS.findIndex(x => x.id === t) + 1})`;
+let elegido = 'inversion';
+function bosque() {
+  const an = ancho(), W = an ? 900 : 390, H = an ? 700 : 330, w = an ? 56 : 25, max = Math.max(...TEMAS.map(t => cuantos(t.id, 'ofrezco')));
+  const pos = an ? [[180,600],[330,545],[455,625],[600,560],[720,640],[835,575]] : [[42,284],[104,258],[166,292],[228,262],[290,294],[350,266]];
+  return `<svg class="prismas" viewBox="0 0 ${W} ${H}" role="group" aria-label="Cuánta gente ofrece cada cosa">${GR}` + TEMAS.map((t, i) => ({ t, i })).sort((a, b) => pos[a.i][1] - pos[b.i][1]).map(({ t, i }) => {
+    const n = cuantos(t.id, 'ofrezco'), [x, y] = pos[i], h = (an ? 90 : 34) + n / max * (an ? 330 : 150);
+    return `<g class="pr" role="button" tabindex="0" data-id="${t.id}" aria-pressed="${t.id === elegido}" aria-label="${t.n}: ${n} ofrecen">${prisma(x, y, w, h, COL(t.id), i)}<text x="${x}" y="${y + (an ? 34 : 22)}" ${an ? 'style="font-size:20px"' : ''}>${t.n} ${n}</text></g>`;
+  }).join('') + '</svg>';
+}
+const filas = t => orden(GENTE.filter(p => p.ofrezco.includes(t))).slice(0, 9).map(p => `<li><a class="fila" href="#p/${p.id}"><h3 class="tit">${p.nombre}</h3><div><p>${p.hace}</p>${razones(p).slice(0,1).map(r => `<p><span class="marca">${r}</span></p>`).join('')}</div></a></li>`).join('');
+rutas({
+  ''(app) {
+    app.innerHTML = `<section class="hero cielo grano"><i class="sol piso"></i><b>Uno a uno</b><h1>Con quién hablar en Punta Tech</h1><p>Contá qué buscás y qué ofrecés, y armá tus reuniones del 6 al 12 de enero.</p><button class="boton">Cargar mis datos</button>${bosque()}</section><section class="abajo"></section>`;
+    const pinta = () => { const t = T[elegido]; app.querySelector('.abajo').innerHTML = `<h2>${t.n}</h2><p>${cuantos(t.id,'ofrezco')} ofrecen, ${cuantos(t.id,'busco')} buscan.</p><ul>${filas(t.id)}</ul>`; };
+    pinta();
+    app.querySelectorAll('.pr').forEach(g => { const f = () => { elegido = g.dataset.id; app.querySelectorAll('.pr').forEach(o => o.setAttribute('aria-pressed', o === g)); pinta(); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+  },
+  p(app, x) {
+    const p = GENTE[+x] ?? GENTE[0], c = cruce(p), a = c.s[0] ?? p.ofrezco[0], b = c.l[0] ?? YO.ofrezco[0], alto = n => 95 + n * 60;
+    app.innerHTML = `<section class="noche grano"><div><a class="volver" href="#">Toda la gente</a><h1>${p.nombre}</h1><p>${p.hace}</p></div><svg viewBox="0 0 390 330">${GR}<g>${prisma(145, 292, 56, alto(c.s.length), COL(a), 'a')}<text x="145" y="318">${p.pila}</text></g><g>${prisma(268, 292, 56, alto(c.l.length), COL(b), 'b')}<text x="268" y="318">Vos</text></g></svg></section>
+    <section class="abajo ficha"><div class="porque">${(razones(p).length ? razones(p) : [`${May(lista(p.ofrezco.map(t => T[t].hace)))}. Busca ${lista(p.busco.map(t => T[t].algo))}.`]).map(r => `<p>${r}</p>`).join('')}</div><div><div class="dias">${DIAS.map(d => `<span class="${c.d.includes(d.n) ? 'si' : p.dias.includes(d.n) ? '' : 'no'}"><b>${d.n}</b>${d.d.slice(0,3)}</span>`).join('')}</div><div class="actos"><button class="boton">Proponer una reunión</button><button class="boton claro">Escribirle por WhatsApp</button></div></div></section>`;
+  },
+});
+</script></html>

@@ -1,0 +1,1 @@
+ALTER TABLE "reuniones" ADD COLUMN "cancelada_por" uuid;

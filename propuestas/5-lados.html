@@ -1,0 +1,54 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>5, Dos lados</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Qué manda: el encuentro. Los que buscan de un lado, los que ofrecen del otro, y el tema en el corte. */
+@property --k { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+body { font-size:17px; }
+.mesa { --k:50%; --i:11vw; position:relative; height:calc(100svh - 4rem); min-height:36rem; overflow:hidden; background:var(--b2); transition:--k .4s cubic-bezier(.3,.9,.3,1); } .mesa[data-abre="a"] { --k:74%; } .mesa[data-abre="b"] { --k:28%; }
+.lado { position:absolute; inset:0; display:flex; flex-direction:column; padding:1.1rem 1.25rem; text-align:left; } .a { background:var(--b1); color:var(--x1); clip-path:polygon(0 0,100% 0,100% calc(var(--k) - var(--i)),0 calc(var(--k) + var(--i))); } .z { background:var(--b2); color:var(--x2); justify-content:flex-end; align-items:flex-end; text-align:right; clip-path:polygon(0 calc(var(--k) + var(--i)),100% calc(var(--k) - var(--i)),100% 100%,0 100%); }
+.lado h2 { font-weight:600; font-size:1.75rem; letter-spacing:-.035em; line-height:1; } .lado ul { margin:.75rem 0; } .lado li { font-size:1.3rem; line-height:1.38; letter-spacing:-.02em; } .lado li a { text-decoration:none; } .lado li a:hover { text-decoration:underline; text-underline-offset:.15em; }
+.mesa[data-abre="a"] .a ul,.mesa[data-abre="b"] .z ul { max-height:50%; overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain; } .mesa[data-abre="b"] .z ul { padding-right:.1rem; } .lado .mas { font-weight:600; text-decoration:underline; text-underline-offset:.2em; padding:.3rem 0; }
+/* la palabra: hueso con canto negro, como el logo de Punta Tech */
+.palabra { position:absolute; z-index:3; left:50%; top:var(--k); transform:translate(-50%,-52%) rotate(calc(-1*var(--g,12.4deg))); color:var(--sol); font-stretch:62%; font-weight:700; line-height:.8; letter-spacing:-.025em; white-space:nowrap; font-size:min(calc(92vw/var(--l)*2.95),9.5rem); pointer-events:none; }
+.temas { display:flex; overflow-x:auto; scrollbar-width:none; height:4rem; background:var(--tinta); color:var(--papel); } .temas button { flex:none; padding:0 1.05rem; font-weight:600; } .temas [aria-pressed="true"] { background:var(--papel); color:var(--tinta); }
+.sumar { position:absolute; z-index:4; right:0; top:0; padding:1.05rem 1.25rem; background:var(--tinta); color:var(--papel); font-weight:600; }
+.volver { font-weight:600; text-underline-offset:.2em; align-self:flex-start; padding:.2rem 0 1rem; }
+.uno h1,.uno h2 { font-size:clamp(2.6rem,12vw,3.4rem); line-height:.95; font-weight:600; letter-spacing:-.04em; } .uno p { margin-top:.6rem; max-width:19em; font-size:1.1875rem; line-height:1.3; }
+.pie { display:flex; height:4rem; background:var(--tinta); color:var(--papel); } .pie button { flex:1; font-weight:600; text-align:center; } .pie button + button { flex:.7; border-left:2px solid #555; }
+.cambia { margin-bottom:.9rem; font-weight:600; text-decoration:underline; text-underline-offset:.2em; padding:.4rem 0; }
+@media (min-width:52rem) {
+  .mesa { --i:7vw; height:calc(100vh - 5rem); } .mesa[data-abre="a"] { --k:66%; } .mesa[data-abre="b"] { --k:34%; } .lado { padding:2rem 2.75rem; }
+  .a { clip-path:polygon(0 0,calc(var(--k) + var(--i)) 0,calc(var(--k) - var(--i)) 100%,0 100%); } .z { clip-path:polygon(calc(var(--k) + var(--i)) 0,100% 0,100% 100%,calc(var(--k) - var(--i)) 100%); }
+  .palabra { left:50%; top:50%; --g:6deg; font-size:min(calc(80vw/var(--l)*2.5),19rem); }
+  .lado h2 { font-size:3.25rem; } .lado li { font-size:1.6rem; } .temas,.pie { height:5rem; font-size:1.1875rem; } .temas button { flex:1; text-align:center; } .sumar { padding:1.5rem 2rem; font-size:1.125rem; }
+  .uno h1,.uno h2 { font-size:clamp(4rem,6.4vw,7rem); max-width:6em; } .uno p { font-size:1.5rem; } .uno .a p { max-width:15em; } .cambia { font-size:1.25rem; } .uno .palabra { top:58%; }
+}
+</style>
+<main id="app"></main>
+<script src="base.js"></script>
+<script>
+const PAR = { inversion:[1,2], clientes:[2,4], socios:[3,6], equipo:[4,5], producto:[5,6], consejo:[6,1] };
+const color = t => { const [a, b] = PAR[t]; return `--b1:var(--c${a});--x1:var(--t${a});--b2:var(--c${b});--x2:var(--t${b});--l:${T[t].n.length}`; };
+// Canto macizo: capas de sombra en negro, abajo a la izquierda.
+const canto = n => Array.from({ length: n }, (_, i) => `${-(i + 1) * .5}px ${i + 1}px var(--tinta)`).join(',');
+const palabra = t => `<span class="palabra" style="text-shadow:${canto(ancho() ? 26 : 13)}">${T[t].n}</span>`;
+let tema = 'inversion', abre = '';
+rutas({
+  ''(app) {
+    const pinta = nuevo => {
+      const g = l => orden(GENTE.filter(p => p[l].includes(tema))), n = l => abre === l ? 99 : abre ? 0 : ancho() ? 6 : 4, lado = (k, l, tit) => `<section class="lado ${k} grano">${k === 'a' ? `<h2>${g(l).length} ${tit}</h2>` : ''}${k === 'z' && abre !== l ? `<button class="mas" data-abre="${l}">Ver a todos</button>` : ''}<ul>${g(l).slice(0, n(l)).map(p => `<li><a href="#p/${p.id}">${p.nombre}</a></li>`).join('')}</ul>${k === 'a' && abre !== l ? `<button class="mas" data-abre="${l}" style="align-self:flex-start">Ver a todos</button>` : ''}${k === 'z' ? `<h2>${g(l).length} ${tit}</h2>` : ''}</section>`;
+      const m = app.querySelector('.mesa'); m.style.cssText = color(tema); m.dataset.abre = abre === 'busco' ? 'a' : abre === 'ofrezco' ? 'b' : ''; m.innerHTML = lado('a', 'busco', 'buscan') + lado('z', 'ofrezco', 'ofrecen') + palabra(tema) + '<button class="sumar">Sumarme</button>';
+      m.querySelectorAll('.mas').forEach(b => b.onclick = () => { abre = b.dataset.abre; pinta(); });
+      app.querySelectorAll('.temas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === tema));
+    };
+    app.innerHTML = `<h1 class="oculto">Uno a uno, Punta Tech</h1><div class="mesa"></div><nav class="temas" aria-label="Temas">${TEMAS.map(t => `<button data-id="${t.id}">${t.n}</button>`).join('')}</nav>`;
+    app.querySelectorAll('.temas button').forEach(b => b.onclick = () => { tema = b.dataset.id; abre = ''; pinta(); }); pinta();
+  },
+  p(app, x) {
+    const p = GENTE[+x] ?? GENTE[0], c = cruce(p), ts = [...c.s.map(t => [t, 's']), ...c.l.map(t => [t, 'l'])]; if (!ts.length) ts.push([p.ofrezco[0], 'n']); let i = 0;
+    app.innerHTML = `<div class="mesa uno"></div><div class="pie"><button>Proponer una reunión</button><button>WhatsApp</button></div>`;
+    const pinta = () => { const [t, k] = ts[i], m = app.querySelector('.mesa'); m.style.cssText = color(t); m.innerHTML = `<section class="lado a grano"><a class="volver" href="#">Volver</a><h1>${p.nombre}</h1><p>${k === 'l' ? `Busca ${T[t].algo}. ` : p.hace.startsWith('Inviert') ? '' : May(T[t].hace) + '. '}${p.hace}</p></section><section class="lado z grano">${ts.length > 1 ? `<button class="cambia">Ver ${T[ts[(i + 1) % ts.length][0]].n.toLowerCase()}</button>` : ''}<h2>Vos</h2><p>${k === 's' ? `Buscás ${T[t].algo}.` : k === 'l' ? May(T[t].haces) + '.' : 'Todavía no coinciden en esto.'}${c.d.length ? ` Coinciden el ${lista(c.d)}.` : ''}</p></section>${palabra(t)}`; const b = m.querySelector('.cambia'); if (b) b.onclick = () => { i = (i + 1) % ts.length; pinta(); }; };
+    pinta();
+  },
+});
+</script></html>

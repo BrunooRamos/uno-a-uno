@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cinco frentes para Uno a uno</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body { background:#fff; color:#000; }
+header { display:flex; align-items:stretch; justify-content:space-between; border-bottom:2px solid #000; height:4rem; } header div { display:flex; } button { padding:0 1.15rem; font-weight:600; white-space:nowrap; } button:hover { text-decoration:underline; text-underline-offset:.2em; } [aria-pressed="true"] { background:#000; color:#fff; }
+.pal { display:flex; align-items:center; gap:.6rem; border-left:2px solid #000; } .pal i { display:block; width:.8rem; height:1.6rem; } .pal span { display:flex; }
+.que { padding:.9rem 1.5rem; } .mesa { display:flex; align-items:flex-start; justify-content:center; gap:1.5rem; } .marco { position:relative; flex:none; overflow:hidden; outline:2px solid #000; } iframe { border:0; transform-origin:0 0; display:block; }
+.tel { display:none; }
+@media (max-width:51.99rem) { .compu { display:none; } .tel { display:block; padding:1.25rem; } .tel h1 { font-size:2rem; line-height:1; letter-spacing:-.03em; font-weight:600; margin-bottom:1rem; } .tel .pals { display:flex; border:2px solid; margin-bottom:1.25rem; } .tel .pals button { flex:1; padding:.8rem .2rem; text-align:center; } .tel a { display:block; padding:1rem 0; border-top:2px solid; text-decoration:none; } .tel b { font-size:1.5rem; letter-spacing:-.02em; } }
+</style>
+<div class="compu"><header><div id="cuales"></div><div id="pals"></div></header><p class="que" id="que"></p><div class="mesa"><div class="marco"><iframe id="t" title="Teléfono" width="390" height="760"></iframe></div><div class="marco"><iframe id="c" title="Computadora" width="1280" height="800"></iframe></div></div></div>
+<main class="tel"><h1>Cinco frentes para elegir</h1><div class="pals"></div><nav></nav></main>
+<script>
+const F = [['1-prismas','Prismas','Mandan los datos: cada columna es un tema y su altura es cuánta gente lo ofrece. Tocá una.'],['2-frase','La frase','Manda una oración: tocá las palabras en negro y la lista contesta en el momento.'],['3-dia','El día','Manda el calendario: entrás por el día, y la hora se elige arrastrando el sol.'],['4-muro','El muro','Mandan todos a la vez: un bloque por persona, y se levantan los que te sirven.'],['5-lados','Dos lados','Manda el encuentro: los que buscan de un lado, los que ofrecen del otro.']];
+const P = [['cruce','Cruce',['#86bfe8','#f0836b','#1c2166','#cae0d6','#54a897','#dbb4d0']],['pt','Punta Tech',['#7db6e6','#d9786a','#1c2166','#cfe4e8','#8b66e8','#e6bdb5']],['maiz','El maíz',['#54a897','#dbb4d0','#6c354e','#cae0d6','#f4581c','#31574f']]];
+const u = new URLSearchParams(location.search); let f = Math.max(0, Math.min(4, (+u.get('f') || 1) - 1)), p = Math.max(0, P.findIndex(x => x[0] === u.get('pal')));
+const $ = s => document.querySelector(s), marcos = [$('#t'), $('#c')];
+$('#cuales').innerHTML = F.map((x, i) => `<button data-i="${i}">${i + 1}. ${x[1]}</button>`).join(''); $('#pals').innerHTML = P.map((x, i) => `<button class="pal" data-i="${i}"><span>${x[2].map(c => `<i style="background:${c}"></i>`).join('')}</span>${x[1]}</button>`).join(''); $('.pals').innerHTML = P.map((x, i) => `<button data-i="${i}">${x[1]}</button>`).join('');
+const marca = () => { document.querySelectorAll('#cuales button').forEach((b, i) => b.setAttribute('aria-pressed', i === f)); document.querySelectorAll('#pals button,.pals button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === p)); $('#que').textContent = F[f][2]; $('.tel nav').innerHTML = F.map(x => `<a href="${x[0]}.html?pal=${P[p][0]}"><b>${x[1]}</b><br>${x[2]}</a>`).join(''); try { history.replaceState(null, '', `?f=${f + 1}&pal=${P[p][0]}`); } catch {} };
+const abre = () => { marca(); if (matchMedia('(min-width:52rem)').matches) marcos.forEach(m => m.contentWindow.location.replace(new URL(`${F[f][0]}.html?pal=${P[p][0]}`, location.href))); };
+const pinta = () => { marca(); marcos.forEach(m => m.contentWindow?.postMessage({ pal: P[p][0] }, '*')); };
+const mide = () => { const H = innerHeight - 64 - $('#que').offsetHeight - 24, et = Math.min(1, H / 760), ec = Math.min((innerWidth - 390 * et - 72) / 1280, H / 800); [[marcos[0], et, 390, 760], [marcos[1], ec, 1280, 800]].forEach(([m, e, w, h]) => { m.style.transform = `scale(${e})`; m.parentNode.style.width = w * e + 'px'; m.parentNode.style.height = h * e + 'px'; }); };
+const tecla = k => { if (k === 'c') { p = (p + 1) % 3; pinta(); } else if (/^[1-5]$/.test(k)) { f = +k - 1; abre(); } };
+document.querySelectorAll('#cuales button').forEach(b => b.onclick = () => { f = +b.dataset.i; abre(); }); document.querySelectorAll('#pals button,.pals button').forEach(b => b.onclick = () => { p = +b.dataset.i; pinta(); });
+addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) tecla(e.key.toLowerCase()); }); addEventListener('message', e => e.data?.tecla && tecla(e.data.tecla)); addEventListener('resize', mide); abre(); mide();
+</script></html>
