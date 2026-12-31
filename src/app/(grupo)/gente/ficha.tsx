@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Par } from "@/componentes/prismas";
 import type { Evento } from "@/lib/agenda";
-import { coincidenEn, lista, motivos } from "@/lib/coincidencias";
+import { coincidenEn, lista, losPresentan, motivos } from "@/lib/coincidencias";
 import type { PersonaPublica } from "@/lib/personas";
 import { primerNombre } from "@/lib/whatsapp";
 
@@ -13,7 +13,8 @@ import { primerNombre } from "@/lib/whatsapp";
  */
 export function Ficha({ p, comunes = [], actos, datos }: { p: PersonaPublica; comunes?: Evento[]; actos?: ReactNode; datos?: ReactNode }) {
   const nombre = primerNombre(p.nombre);
-  const porque = [...motivos(p.coincide), coincidenEn(comunes.map((e) => e.nombre))].filter(Boolean);
+  const porque = [...motivos(p.coincide), coincidenEn(comunes.map((e) => e.nombre)), losPresentan(p.presentan)].filter(Boolean);
+  const red = p.coincide.red ? ["red"] : [];
   return (
     <article className="ficha">
       <header className="quien grano">
@@ -22,7 +23,7 @@ export function Ficha({ p, comunes = [], actos, datos }: { p: PersonaPublica; co
           <p>{p.hace}</p>
           {p.sabe.length > 0 && <p>Sabe de {lista.format(p.sabe)}.</p>}
         </div>
-        <Par nombre={nombre} da={p.coincide.teSirve} doy={p.coincide.leServis} />
+        <Par nombre={nombre} da={[...p.coincide.teSirve, ...red]} doy={[...p.coincide.leServis, ...red]} />
       </header>
       <div className="abajo">
         <div className="porque">

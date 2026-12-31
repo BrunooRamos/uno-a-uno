@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import type { Persona } from "@/db/schema";
 import type { Evento } from "@/lib/agenda";
 import { agendaDe, libresEntre } from "@/lib/agendas";
+import { lista, queBusca } from "@/lib/coincidencias";
 import { DIAS, inicio, tema } from "@/lib/evento";
 import { agenda } from "@/lib/eventos";
 import { corto, verPersona, type PersonaPublica } from "@/lib/personas";
 import { misReuniones } from "@/lib/reuniones";
-import { saludo } from "@/lib/saludo";
+import { pedirIntro, saludo } from "@/lib/saludo";
 import { exigirPersona, origen } from "@/lib/sesion";
 import { linkWhatsapp, primerNombre } from "@/lib/whatsapp";
 import { FilaEvento } from "@/componentes/evento";
 import { AlToque } from "../al-toque";
+import { Conocemos } from "../conocemos";
 import { Ficha } from "../ficha";
 import { Juntarse } from "../proponer";
 
@@ -27,15 +29,12 @@ export default function PaginaPersona({ params }: PageProps<"/gente/[id]">) {
   );
 }
 
-const lista = new Intl.ListFormat("es", { type: "conjunction" });
 /** Aparte, porque puede tener que preguntarle a Google qué horarios quedan libres. */
 async function Reunirse({ yo, p, comunes, segundo }: { yo: Persona; p: PersonaPublica; comunes: Evento[]; segundo: boolean }) {
   const { directa, dias } = await libresEntre(yo, p);
   if (dias.length > 0) return <Juntarse para={p.id} nombre={primerNombre(p.nombre)} dias={dias} comunes={comunes} directa={directa} segundo={segundo} />;
   return <p>{yo.dias.some((d) => p.dias.includes(d)) ? "No les queda ningún horario libre en común." : "No coinciden en ningún día."} <Link href="/yo">Cambiar mis días</Link></p>;
 }
-
-const frase = (ids: string[], k: "hace" | "algo") => lista.format(ids.flatMap((id) => tema(id)?.[k] ?? []));
 
 async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"] }) {
   const yo = await exigirPersona();
@@ -44,7 +43,7 @@ async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"
   const [vista, reuniones, todos, mia, sitio] = await Promise.all([verPersona(yo, id), misReuniones(yo.id), agenda(), agendaDe(yo.id), origen()]);
   if (!vista) notFound();
 
-  const { persona: p, whatsapp } = vista;
+  const { persona: p, whatsapp, presentan } = vista;
   const ahora = new Date();
   const nombre = primerNombre(p.nombre);
   const abierta = reuniones.find((r) => r.otra.id === p.id && (r.estado === "aceptada" || (r.estado === "pendiente" && inicio(r.dia, r.hora) > ahora)));
@@ -54,6 +53,9 @@ async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"
   const comunes = eventos.filter((e) => p.comunes.includes(e.id));
   const texto = saludo(yo.nombre, p.nombre, p.coincide, { evento: comunes[0]?.nombre, link: mia && !mia.cortada ? `${sitio}/con/${corto(yo.id)}` : undefined });
   const coinciden = DIAS.filter((d) => yo.dias.includes(d.id) && p.dias.includes(d.id)).map((d) => String(d.numero));
+
+  const intro = (z: (typeof presentan)[number]) => ({ target: "_blank", rel: "noreferrer", href: linkWhatsapp(z.whatsapp, pedirIntro(yo.nombre, z.nombre, p.nombre, p.coincide)) });
+  const [puente, ...otros] = presentan;
 
   return (
     <Ficha
@@ -68,12 +70,15 @@ async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"
             </p>
           )}
           {whatsapp && <a className="boton" target="_blank" rel="noreferrer" href={linkWhatsapp(whatsapp, texto)}>Escribirle por WhatsApp</a>}
+          {puente && <a className={whatsapp ? "boton claro" : "boton"} {...intro(puente)}>Pedirle a {primerNombre(puente.nombre)} que nos presente</a>}
+          {otros.length > 0 && <p>También podés pedirle a {otros.slice(0, 3).map((z, i) => <Fragment key={z.id}>{i > 0 && " o a "}<a {...intro(z)}>{z.nombre}</a></Fragment>)}.</p>}
           {!abierta && (
-            <Suspense fallback={<span className={whatsapp ? "boton claro" : "boton"} aria-hidden="true">&nbsp;</span>}>
-              <Reunirse yo={yo} p={p} comunes={comunes} segundo={whatsapp !== null} />
+            <Suspense fallback={<span className={whatsapp || puente ? "boton claro" : "boton"} aria-hidden="true">&nbsp;</span>}>
+              <Reunirse yo={yo} p={p} comunes={comunes} segundo={whatsapp !== null || Boolean(puente)} />
             </Suspense>
           )}
           {!whatsapp && <p>Vas a ver su WhatsApp cuando tengan una reunión confirmada.</p>}
+          <Conocemos id={p.id} nombre={nombre} conozco={p.conozco} />
         </>
       }
       datos={
@@ -91,8 +96,8 @@ async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"
           </div>
           <p className="oculto">Está en Punta el {lista.format(DIAS.filter((d) => p.dias.includes(d.id)).map((d) => String(d.numero)))}.</p>
           {coinciden.length > 0 && <p>Coinciden el {lista.format(coinciden)}.</p>}
-          <p>{nombre} {frase(p.ofrezco, "hace")}. Busca {frase(p.busco, "algo")}.</p>
-          {p.linkedin && <p><a target="_blank" rel="noreferrer" href={p.linkedin}>Ver su LinkedIn</a></p>}
+          <p>{nombre} {lista.format(p.ofrezco.flatMap((id) => tema(id)?.hace ?? []))}. {queBusca(p.busco)}</p>
+          {p.linkedin && <p><a target="_blank" rel="noreferrer" href={p.linkedin}>Ver su LinkedIn</a>{!p.conozco && p.linkedin.includes("/in/") && ". Ahí ves si tienen contactos en común."}</p>}
         </>
       }
     />

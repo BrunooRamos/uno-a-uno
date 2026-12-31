@@ -18,6 +18,7 @@ export default function Privacidad() {
         <li><strong>Lo que cargás:</strong> nombre, qué hacés, de qué sabés, qué buscás, qué ofrecés, tus días, tu LinkedIn y los eventos a los que pensás ir. Lo ve solo la gente que también cargó sus datos.</li>
         <li><strong>Tu WhatsApp:</strong> lo ve toda esa gente o solo con quien tengas una reunión confirmada. Lo elegís vos. Si abrís tu agenda, también lo ve quien te reserve.</li>
         <li><strong>Tu mail:</strong> es opcional y no lo ve nadie más. Lo usamos para mandarte a tu calendario las reuniones confirmadas.</li>
+        <li><strong>A quién conocés, si lo marcás:</strong> la gente que marcaste y la que marcó que te conoce ven que les podés presentar a esa persona.</li>
         <li><strong>Tus reuniones:</strong> las ven las dos personas que se juntan.</li>
         <li><strong>Tu agenda, si la abrís:</strong> esa gente ve en qué horarios te puede reservar. Nadie ve qué tenés en los otros.</li>
       </ul>

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * RLS prendido y sin políticas: la API pública de Supabase no puede leer ni escribir nada.
@@ -51,6 +51,12 @@ export const agendas = pgTable("agendas", {
   cortada: boolean("cortada").notNull().default(false),
   creada: timestamp("creada", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
+
+/** Quién dijo que conoce a quién. Es de un solo lado: `de` marcó a `a`, y con eso se ofrece a presentarla. */
+export const conocidos = pgTable("conocidos", {
+  deId: uuid("de_id").notNull().references(() => personas.id, { onDelete: "cascade" }),
+  aId: uuid("a_id").notNull().references(() => personas.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.deId, t.aId] }), index("conocidos_a").on(t.aId), check("conocidos_no_consigo", sql`${t.deId} <> ${t.aId}`)]).enableRLS();
 
 export const reuniones = pgTable(
   "reuniones",

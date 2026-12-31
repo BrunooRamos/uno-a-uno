@@ -34,6 +34,8 @@ async function sembrar() {
       [huella(`tour-${i}`), nombre, hace, i % 5 === 4 ? [] : SABE[ofrezco.split(",")[0]], busco.split(","), ofrezco.split(","), suyos, eventos, `59890000${String(i).padStart(3, "0")}`, i % 3 === 1 ? "aceptar" : "directo", i],
     );
   }
+  // Cada persona conoce a otras seis: al marcar a una, aparece quién te presenta al resto.
+  await pg.exec("with p as (select id, row_number() over (order by whatsapp) - 1 n, count(*) over () t from personas) insert into conocidos (de_id, a_id) select a.id, b.id from p a join p b on (b.n - a.n + a.t) % a.t in (1, 4, 9, 15, 22, 30)");
   // Una de cada tres abrió su agenda, para poder reservarle.
   await pg.exec("insert into agendas (persona_id, desde, hasta) select id, '10:00', '19:00' from (select id, row_number() over (order by whatsapp) n from personas) p where n % 3 = 1");
 }

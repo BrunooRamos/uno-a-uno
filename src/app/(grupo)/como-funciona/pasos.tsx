@@ -27,6 +27,7 @@ export function Pasos({ sigue, conCorreo }: { sigue: { href: string; texto: stri
             <div><dt>Tu nombre y qué hacés</dt><dd>Para que sepan quién sos. Si querés, sumás tu LinkedIn y de qué sabés.</dd></div>
             <div><dt>Qué buscás y qué ofrecés</dt><dd>Para mostrarte primero a quien coincide con vos.</dd></div>
             <div><dt>Qué días estás y a qué eventos vas</dt><dd>Para saber cuándo y dónde se pueden cruzar.</dd></div>
+            <div><dt>A quién ya conocés, si querés</dt><dd>Lo marcás después. Así alguien en común te puede presentar.</dd></div>
             <div><dt>Tu WhatsApp</dt><dd>Para coordinar. Vos elegís quién lo ve.</dd></div>
             {conCorreo && <div><dt>Tu mail, si querés</dt><dd>Para que las reuniones te lleguen al calendario.</dd></div>}
           </dl>

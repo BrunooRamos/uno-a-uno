@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DIAS, HASTAS, HORAS, MAX_TEMAS, TEMAS } from "./evento";
+import { BUSQUEDAS, DIAS, HASTAS, HORAS, MAX_TEMAS, TEMAS } from "./evento";
 
 /** Devuelve solo dígitos con código de país (formato wa.me), o null si no se puede saber cuál es. */
 export function normalizarWhatsapp(entrada: string): string | null {
@@ -39,9 +39,9 @@ const ids = <T extends string>(lista: readonly { id: T }[]) => lista.map((x) => 
 const unicos = <T>(xs: T[]) => [...new Set(xs)];
 const texto = (max: number) => z.string().trim().max(max, `Usá hasta ${max} caracteres.`);
 
-const temas = (falta: string) =>
-  z.array(z.enum(ids(TEMAS))).transform(unicos).pipe(
-    z.array(z.enum(ids(TEMAS))).min(1, falta).max(MAX_TEMAS, `Elegí hasta ${MAX_TEMAS}.`),
+const temas = <T extends string>(lista: readonly { id: T }[], falta: string) =>
+  z.array(z.enum(ids(lista))).transform(unicos).pipe(
+    z.array(z.enum(ids(lista))).min(1, falta).max(MAX_TEMAS, `Elegí hasta ${MAX_TEMAS}.`),
   );
 
 export const MAX_SABE = 3;
@@ -59,8 +59,8 @@ export const esquemaPerfil = z.object({
   nombre: texto(80).min(2, "Escribí tu nombre y apellido."),
   hace: texto(140).min(3, "Contá en una frase qué hacés."),
   sabe,
-  busco: temas("Elegí al menos una."),
-  ofrezco: temas("Elegí al menos una."),
+  busco: temas(BUSQUEDAS, "Elegí al menos una."),
+  ofrezco: temas(TEMAS, "Elegí al menos una."),
   dias: z.array(z.enum(ids(DIAS))).min(1, "Marcá al menos un día.").transform((d) => unicos(d).sort()),
   linkedin: z.string().max(300).transform((v, ctx) => {
     const r = normalizarLinkedin(v);

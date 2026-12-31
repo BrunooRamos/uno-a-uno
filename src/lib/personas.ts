@@ -4,6 +4,7 @@ import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { agendas, personas, reuniones, sesiones, type Persona } from "@/db/schema";
 import { coincidencia, type Coincidencia } from "./coincidencias";
+import { conexiones, type Conexiones, type Presentador } from "./conocidos";
 import { EVENTO_PRINCIPAL, TEMAS } from "./evento";
 import type { DatosPerfil } from "./validacion";
 
@@ -132,11 +133,15 @@ export type PersonaPublica = Pick<
   comunes: string[];
   /** Se le puede reservar sin esperar a que conteste. */
   abierta: boolean;
+  /** Marqué que nos conocemos. */
+  conozco: boolean;
+  /** Nombres de quienes nos pueden presentar. Vacío si ya la conozco. */
+  presentan: string[];
 };
 
 const suAgenda = { p: personas, abierta: sql<boolean>`coalesce(not ${agendas.cortada}, false)` };
 
-const publica = (yo: Persona, p: Persona, abierta: boolean): PersonaPublica => ({
+const publica = (yo: Persona, p: Persona, abierta: boolean, red: Conexiones): PersonaPublica => ({
   id: p.id,
   nombre: p.nombre,
   hace: p.hace,
@@ -149,6 +154,8 @@ const publica = (yo: Persona, p: Persona, abierta: boolean): PersonaPublica => (
   coincide: coincidencia(yo, p),
   comunes: p.eventos.filter((e) => e !== EVENTO_PRINCIPAL && yo.eventos.includes(e)),
   abierta,
+  conozco: red.conozco.has(p.id),
+  presentan: (red.presentan.get(p.id) ?? []).map((z) => z.nombre),
 });
 
 /** Cuánta gente hay de cada lado de cada tema. Es lo único que se ve sin entrar. */
@@ -166,20 +173,27 @@ export async function conteo(): Promise<{ total: number; temas: Record<string, {
 
 /** Primero lo que se sirven. Coincidir en un evento desempata, pero no alcanza solo. */
 export async function directorio(yo: Persona): Promise<PersonaPublica[]> {
-  const filas = await getDb().select(suAgenda).from(personas).leftJoin(agendas, eq(agendas.personaId, personas.id)).where(ne(personas.id, yo.id)).orderBy(desc(personas.creada));
-  return filas.map(({ p, abierta }) => publica(yo, p, abierta)).sort((a, b) => b.coincide.puntos - a.coincide.puntos || b.comunes.length - a.comunes.length);
+  const [filas, red] = await Promise.all([
+    getDb().select(suAgenda).from(personas).leftJoin(agendas, eq(agendas.personaId, personas.id)).where(ne(personas.id, yo.id)).orderBy(desc(personas.creada)),
+    conexiones(yo.id),
+  ]);
+  return filas.map(({ p, abierta }) => publica(yo, p, abierta, red)).sort((a, b) => b.coincide.puntos - a.coincide.puntos || b.comunes.length - a.comunes.length);
 }
 
 export async function verPersona(
   yo: Persona,
   id: string,
-): Promise<{ persona: PersonaPublica; whatsapp: string | null } | null> {
+): Promise<{ persona: PersonaPublica; whatsapp: string | null; presentan: Presentador[] } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = getDb();
-  const [fila] = await db.select(suAgenda).from(personas).leftJoin(agendas, eq(agendas.personaId, personas.id)).where(eq(personas.id, id));
+  const [[fila], red] = await Promise.all([
+    db.select(suAgenda).from(personas).leftJoin(agendas, eq(agendas.personaId, personas.id)).where(eq(personas.id, id)),
+    conexiones(yo.id, id),
+  ]);
   if (!fila) return null;
   const { p, abierta } = fila;
-  if (p.contacto === "directo" || p.id === yo.id) return { persona: publica(yo, p, abierta), whatsapp: p.whatsapp };
+  const vista = { persona: publica(yo, p, abierta, red), presentan: red.presentan.get(p.id) ?? [] };
+  if (p.contacto === "directo" || p.id === yo.id) return { ...vista, whatsapp: p.whatsapp };
 
   const [confirmada] = await db
     .select({ id: reuniones.id })
@@ -194,5 +208,5 @@ export async function verPersona(
       ),
     )
     .limit(1);
-  return { persona: publica(yo, p, abierta), whatsapp: confirmada ? p.whatsapp : null };
+  return { ...vista, whatsapp: confirmada ? p.whatsapp : null };
 }

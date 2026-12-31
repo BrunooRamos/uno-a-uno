@@ -17,13 +17,14 @@
 
 /* Cada tema es un color. `c` es el plano y `t` el texto que va encima; el resto son las caras de su columna. */
 [data-tinta] { --c: var(--papel); --t: var(--negro); --luz: #f0f0f0; --cara: #c9cad3; --s1: #6d7088; --s2: #9a9cb0; --s3: #4a4d68; }
-[data-tinta="dia"] { --c: #f4581c; --luz: #ff9a75; --cara: #f4581c; --s1: #8a2600; --s2: #c8430f; --s3: #661b00; }
+[data-tinta="dia"], [data-tinta="red"] { --c: #f4581c; --luz: #ff9a75; --cara: #f4581c; --s1: #8a2600; --s2: #c8430f; --s3: #661b00; }
 [data-tinta="inversion"] { --c: #86bfe8; --luz: #afd5f0; --cara: #6cb6ea; --s1: #005784; --s2: #3f8abc; --s3: #003d5e; }
 [data-tinta="clientes"] { --c: #f0836b; --luz: #f5ad9d; --cara: #f37054; --s1: #871900; --s2: #c5462b; --s3: #620d00; }
 [data-tinta="socios"] { --c: #1c2166; --t: #f0f0f0; --luz: #696c9a; --cara: #19166f; --s1: #07003e; --s2: #11005f; --s3: #04002d; }
 [data-tinta="equipo"] { --c: #cae0d6; --luz: #f6fbf8; --cara: #b5d8c8; --s1: #4b6a5d; --s2: #84a596; --s3: #2e4d40; }
 [data-tinta="producto"] { --c: #54a897; --luz: #8ec6ba; --cara: #28a48f; --s1: #014d42; --s2: #017c6b; --s3: #00362d; }
 [data-tinta="consejo"] { --c: #dbb4d0; --luz: #e7cee0; --cara: #d8a5ca; --s1: #724567; --s2: #a9789c; --s3: #552b4b; }
+[data-tinta="no-se"] { --c: #c9cad3; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
@@ -236,6 +237,15 @@ button.decision { width: 100%; background: none; text-align: left; }
 .guardar p { flex-basis: 100%; }
 .guardar a, .guardar button { display: inline-flex; align-items: center; min-height: 2.75rem; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .guardar button { font-weight: 400; }
+.buscar p a { font-weight: 600; }
+.conocidas { margin-block: 1.5rem .75rem; }
+.conocidas li + li { margin-top: -2px; }
+.conozco .tablero { padding-bottom: calc(var(--corte) + 1.5rem); }
+.conozco .boton { margin-top: 1.25rem; max-width: 24rem; }
+/* El final del registro. */
+.terminaste { gap: .6rem 1.25rem; padding-block: 1.4rem 1.2rem; }
+.terminaste h2 { flex-basis: 100%; }
+.terminaste .boton { flex: 1; justify-content: center; border: 2px solid var(--papel); background: var(--papel); color: var(--negro); text-decoration: none; }
 .vacio .guardar { margin-inline: calc(-1 * var(--borde)); }
 
 .tablero { position: relative; isolation: isolate; padding-top: 1.5rem; }
@@ -290,13 +300,18 @@ button.decision { width: 100%; background: none; text-align: left; }
 .enlaces > a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 
 .cuadros { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.3rem, 1fr)); border: 2px solid var(--negro); }
-.cuadros label { position: relative; display: grid; place-items: center; min-height: 4.5rem; cursor: pointer; text-align: center; }
-.cuadros label + label { border-left: 2px solid var(--negro); }
+.cuadros :is(label, a) { position: relative; display: grid; place-items: center; min-height: 4.5rem; cursor: pointer; text-align: center; text-decoration: none; }
+.cuadros :is(label + label, a + a) { border-left: 2px solid var(--negro); }
 .cuadros strong { display: block; font-stretch: 62%; font-weight: 600; font-size: 2.25rem; line-height: .95; letter-spacing: -.02em; }
 .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .4rem; }
 .horas label { position: relative; display: grid; place-items: center; min-height: 3rem; border: 2px solid var(--negro); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
 .horas input, .cuadros input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
-:is(.cuadros, .horas) label:has(:checked) { background: var(--negro); color: var(--papel); }
+:is(.cuadros, .horas) label:has(:checked), .cuadros a[aria-current] { background: var(--negro); color: var(--papel); }
+.cuadros a:not([data-estoy], [aria-current]) { color: var(--suave); }
+/* En el teléfono las columnas están pegadas a la lista y alcanzan. */
+.abajo > .cuadros { display: none; }
+.sigue { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.sigue .boton { flex: 1 1 14rem; }
 :is(.cuadros, .horas) label:has(:focus-visible) { outline: 3px solid var(--negro); outline-offset: 3px; z-index: 1; }
 
 /* ---------- reuniones ---------- */
@@ -391,6 +406,11 @@ li + li > .reunion:not([data-tinta="papel"])::before { content: ""; position: ab
   /* gente: las columnas de un lado, la lista del otro */
   .guardar { padding-block: .4rem; border-top: 1px solid #33333a; }
   .guardar p { flex-basis: auto; }
+  .terminaste { padding-block: 1.5rem; }
+  .terminaste p { flex: 1; }
+  .terminaste .boton { flex: none; width: 14rem; }
+  .abajo > .cuadros { display: grid; margin-bottom: 2rem; }
+  .traer + .cuadros { margin-top: 1.5rem; }
   .gente { display: grid; grid-template-columns: 46% 1fr; align-items: start; }
   .tablero { --i: 3.5vw; position: sticky; top: var(--tope); display: flex; flex-direction: column; height: calc(100svh - var(--tope)); min-height: 34rem; margin-right: calc(-2 * var(--i)); padding-top: 3rem; clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--i)) 100%, 0 100%); }
   .tablero h1 { max-width: calc(100% - 7vw); font-size: clamp(3.5rem, 6vw, 6.5rem); }
@@ -399,6 +419,7 @@ li + li > .reunion:not([data-tinta="papel"])::before { content: ""; position: ab
   .tablero .prisma text { font-size: 10.5px; }
   .gente .abajo { margin: 0; padding: 3rem var(--borde) 5rem calc(7vw + 2.5rem); background: none; clip-path: none; }
   .buscar { grid-template-columns: 1fr 1fr; align-items: end; padding-bottom: 2rem; }
+  .buscar p { grid-column: 1 / -1; }
   .elegido { padding-bottom: 2rem; }
   .persona { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: baseline; padding-block: 1.3rem 1.4rem; }
   .persona h3 { font-size: 2.25rem; }
@@ -479,7 +500,7 @@ li + li > .reunion:not([data-tinta="papel"])::before { content: ""; position: ab
   .tinta:not(:has(:checked, :disabled)):hover::before { clip-path: polygon(0 0, 4.4rem 0, 3.2rem 100%, 0 100%); }
   .tinta:not(:has(:checked, :disabled)) span { transition-duration: .2s; }
   .tinta:not(:has(:checked, :disabled)):hover span { transform: translateX(.9rem); }
-  .dia:not(:has(:checked)):hover, .partes button:not([aria-pressed="true"]):hover, :is(.cuadros, .horas) label:not(:has(:checked)):hover, .decision:not(:has(:checked), .suelta):hover { background: var(--menta); }
+  .dia:not(:has(:checked)):hover, .partes button:not([aria-pressed="true"]):hover, :is(.cuadros, .horas) label:not(:has(:checked)):hover, .cuadros a:not([aria-current]):hover, .decision:not(:has(:checked), .suelta):hover { background: var(--menta); }
   .barra a:hover, .tope a:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1.5px; }
 }
 

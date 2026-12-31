@@ -32,9 +32,10 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/eventos">
   return (
     <>
       {nuevo && (
-        <aside className="guardar">
-          <p>Listo, ya estás. Decinos a qué pensás ir, si querés.</p>
-          <Link href="/gente">Ver la gente</Link>
+        <aside className="guardar terminaste">
+          <h2>Listo, ya estás</h2>
+          <p>La gente ya te puede encontrar. Marcar a qué eventos pensás ir es opcional.</p>
+          <Link href="/gente" className="boton">Ver la gente</Link>
           <Link href="/reuniones#agenda">{(await agendaDe(yo.id)) ? "Mi agenda y mi link" : "Abrir mi agenda"}</Link>
         </aside>
       )}
@@ -48,7 +49,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/eventos">
       )}
       <Agenda
         eventos={todos.filter((e) => inicio(e.dia, "23:59").getTime() > ahora)}
-        mios={yo.eventos} estoy={yo.dias} van={van} primero={primero?.dia ?? ""} google={calendarioConGoogle()}
+        mios={yo.eventos} estoy={yo.dias} van={van} primero={primero?.dia ?? ""} google={calendarioConGoogle()} nuevo={Boolean(nuevo)}
       />
     </>
   );

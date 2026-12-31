@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Campo } from "@/componentes/campo";
 import { useFormulario } from "@/componentes/use-formulario";
-import { DIAS, DURACION_MIN, HASTAS, HORARIO, HORAS, MAX_TEMAS, TEMAS } from "@/lib/evento";
+import { BUSQUEDAS, DIAS, DURACION_MIN, HASTAS, HORARIO, HORAS, MAX_TEMAS, TEMAS } from "@/lib/evento";
 import { erroresPorCampo, esquemaHorario, esquemaPerfil } from "@/lib/validacion";
 import { guardarPerfil } from "@/app/acciones";
 
@@ -30,18 +30,21 @@ function leer(form: HTMLFormElement) {
 }
 
 function Tintas({ nombre, elegidos, cambiar }: { nombre: "busco" | "ofrezco"; elegidos: string[]; cambiar: (t: string[]) => void }) {
+  const opciones = nombre === "busco" ? BUSQUEDAS.map((t) => ({ id: t.id, texto: t.busco })) : TEMAS.map((t) => ({ id: t.id, texto: t.ofrezco }));
+  // «No lo tengo claro» y lo demás se contradicen: entra uno y sale lo otro.
+  const sumar = (id: string) => cambiar(id === "no-se" ? [id] : [...elegidos.filter((x) => x !== "no-se"), id]);
   return (
     <div className="tintas">
-      {TEMAS.map((t) => {
+      {opciones.map((t) => {
         const puesto = elegidos.includes(t.id);
         return (
           <label key={t.id} className="tinta" data-tinta={t.id}>
             <input
               type="checkbox" name={nombre} value={t.id} checked={puesto}
-              disabled={!puesto && elegidos.length >= MAX_TEMAS}
-              onChange={() => cambiar(puesto ? elegidos.filter((x) => x !== t.id) : [...elegidos, t.id])}
+              disabled={!puesto && t.id !== "no-se" && elegidos.length >= MAX_TEMAS}
+              onChange={() => (puesto ? cambiar(elegidos.filter((x) => x !== t.id)) : sumar(t.id))}
             />
-            <span>{t[nombre]}</span>
+            <span>{t.texto}</span>
           </label>
         );
       })}

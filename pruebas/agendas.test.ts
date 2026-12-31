@@ -207,9 +207,11 @@ describe("lo que se escribe", () => {
     expect(r.lugar).toBe(A_COORDINAR);
   });
   it("el primer mensaje dice por qué conviene hablar", () => {
-    const c = { teSirve: ["inversion"], leServis: ["producto"], puntos: 4 };
+    const c = { teSirve: ["inversion"], leServis: ["producto"], red: true, puntos: 4.5 };
     expect(saludo("Ana Paz", "Lola Mar", c)).toBe("Hola Lola, soy Ana Paz, del grupo de Punta Tech. Vi en Uno a uno que invertís, y yo busco inversión. También buscás quien construya, y yo construyo producto. ¿Nos juntamos 15 minutos en Punta?");
-    expect(saludo("Ana Paz", "Lola Mar", { teSirve: [], leServis: [], puntos: 0 }, { evento: "AI Salon", link: "https://x.test/con/1" }))
+    expect(saludo("Ana Paz", "Lola Mar", { teSirve: [], leServis: [], red: false, puntos: 0 }, { evento: "AI Salon", link: "https://x.test/con/1" }))
       .toBe("Hola Lola, soy Ana Paz, del grupo de Punta Tech. Te vi en Uno a uno. Los dos pensamos ir a AI Salon. ¿Nos vemos ahí? Si te sirve, elegí un horario en mi agenda: https://x.test/con/1");
+    // La red es genérica: solo se dice si no hay otro motivo.
+    expect(saludo("Ana Paz", "Lola Mar", { teSirve: [], leServis: [], red: true, puntos: 0.5 })).toContain("Vi en Uno a uno que los dos queremos ampliar la red.");
   });
 });

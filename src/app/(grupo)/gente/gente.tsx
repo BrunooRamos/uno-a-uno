@@ -6,15 +6,15 @@ import { useDeferredValue, useMemo, useRef, useState, useSyncExternalStore } fro
 import { Yendo } from "@/componentes/yendo";
 import { FilaEvento } from "@/componentes/evento";
 import type { Evento } from "@/lib/agenda";
-import { coincidenEn, lista, motivos } from "@/lib/coincidencias";
-import { tema, TEMAS } from "@/lib/evento";
+import { coincidenEn, lista, losPresentan, motivos } from "@/lib/coincidencias";
+import { busqueda, tema, TEMAS } from "@/lib/evento";
 import { guardeLink, linkGuardado, memoria } from "@/lib/memoria";
 import type { PersonaPublica } from "@/lib/personas";
 import { Tablero } from "./tablero";
 
 const plano = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const buscable = (p: PersonaPublica, nombres: Map<string, string>) =>
-  plano([p.nombre, p.hace, ...p.sabe, ...p.eventos.map((e) => nombres.get(e)), ...p.busco.map((t) => tema(t)?.algo), ...p.ofrezco.map((t) => tema(t)?.hace)].join(" "));
+  plano([p.nombre, p.hace, ...p.sabe, ...p.eventos.map((e) => nombres.get(e)), ...p.busco.map((t) => busqueda(t)?.algo), ...p.ofrezco.map((t) => tema(t)?.hace)].join(" "));
 
 const oyentes = new Set<() => void>();
 const suscribir = (f: () => void) => {
@@ -66,6 +66,7 @@ export function Gente({ yo, personas, eventos, mios, guardarLink }: { yo: string
     );
   }
 
+  const conocidas = personas.filter((p) => p.conozco).length;
   const cuantos = (clave: "busco" | "ofrezco", id: string) => personas.filter((p) => p[clave].includes(id)).length;
   // El tema va en la dirección, así el botón «atrás» del teléfono vuelve a la lista entera.
   const ir = (href: string) => {
@@ -112,6 +113,7 @@ export function Gente({ yo, personas, eventos, mios, guardarLink }: { yo: string
             <div className="buscar" role="search">
               <h2>Toda la gente</h2>
               <input type="search" aria-label="Buscar por nombre o por lo que hace" placeholder="Buscar" value={texto} onChange={(e) => setTexto(e.target.value)} enterKeyHint="search" />
+              <p>{conocidas > 0 ? `Marcaste que conocés a ${conocidas}.` : "¿Ya conocés a alguien? Marcalo y te decimos quién te puede presentar al resto."} <Link href="/gente/conozco">{conocidas > 0 ? "Marcar a más gente" : "Marcar a quién conozco"}</Link></p>
             </div>
           )}
           <p className="oculto" role="status">{visibles.length === 1 ? "1 persona" : `${visibles.length} personas`}</p>
@@ -131,6 +133,7 @@ export function Gente({ yo, personas, eventos, mios, guardarLink }: { yo: string
                     <p>{p.hace}</p>
                     {p.sabe.length > 0 && <p>Sabe de {lista.format(p.sabe)}.</p>}
                     {[...motivos(p.coincide).slice(0, 1), coincidenEn(p.comunes.flatMap((e) => nombres.get(e) ?? []))].filter(Boolean).map((m) => <p key={m} className="motivo"><span>{m}</span></p>)}
+                    {p.presentan.length > 0 && <p className="con-agenda">{losPresentan(p.presentan)}</p>}
                     {p.abierta && <p className="con-agenda">Tiene la agenda abierta</p>}
                   </div>
                 </Link>

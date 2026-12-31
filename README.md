@@ -40,6 +40,12 @@ En la página de cada persona, lo primero es **WhatsApp**, con un saludo ya escr
 - **Proponer una reunión:** día, hora y, si se quiere, lugar. La otra persona acepta o no. La propuesta no manda notificación: el aviso sale por WhatsApp.
 - **Reservar 15 minutos:** aparece si esa persona abrió su agenda. Solo muestra los horarios libres de las dos y queda confirmada al momento. Hay que decir para qué.
 
+### Que te presenten
+
+Con «Nos conocemos», en la página de cada persona, o en `/gente/conozco` para marcar a varias. Si Nina marcó a Lola, y Ana marcó a Nina o Nina marcó a Ana, en la página de Lola Ana ve «Nina los puede presentar» y un botón para pedírselo por WhatsApp. Quien presenta siempre marcó a la persona: nadie queda ofrecido sin haberlo dicho. Si no muestra su número a todo el grupo, WhatsApp se abre sin destinatario y se elige de los contactos. Está en `src/lib/conocidos.ts`.
+
+### La agenda
+
 La agenda se abre al registrarse con Google, o después en Reuniones, con un horario de tal a tal hora:
 
 - **Con Google Calendar:** la app le pregunta a Google qué horarios están ocupados, y nunca recibe con qué. El permiso queda guardado cifrado, porque hay que volver a preguntar cada vez que alguien reserva. Se devuelve a Google al cerrar la agenda, al borrar los datos y en el borrado final.

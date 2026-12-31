@@ -39,13 +39,24 @@ export const TEMAS = [
   { id: "socios", nombre: "Socios", busco: "Socio o socia", ofrezco: "Me asocio", hace: "se asocia", haces: "te asociás", hago: "me asocio", algo: "un socio o una socia" },
   { id: "equipo", nombre: "Equipo", busco: "Gente para mi equipo", ofrezco: "Me sumo a un equipo", hace: "se suma a un equipo", haces: "te sumás a un equipo", hago: "me sumo a un equipo", algo: "gente para el equipo" },
   { id: "producto", nombre: "Producto", busco: "Quien lo construya", ofrezco: "Construyo producto", hace: "construye producto", haces: "construís producto", hago: "construyo producto", algo: "quien construya" },
-  { id: "consejo", nombre: "Consejo", busco: "Consejo", ofrezco: "Doy una mano", hace: "da una mano", haces: "das una mano", hago: "doy una mano", algo: "consejo" },
+  { id: "consejo", nombre: "Consejo", busco: "Consejo", ofrezco: "Comparto know how", hace: "comparte know how", haces: "compartís know how", hago: "comparto know how", algo: "consejo" },
+] as const;
+
+/**
+ * Lo genérico: se busca, pero no se ofrece, así que no tiene columna.
+ * `red` coincide con quien también la busca. `no-se` va sola: elegirla saca las demás.
+ */
+export const BUSQUEDAS = [
+  ...TEMAS,
+  { id: "red", busco: "Ampliar mi red", algo: "ampliar su red" },
+  { id: "no-se", busco: "No lo tengo claro", algo: "" },
 ] as const;
 
 export type TemaId = (typeof TEMAS)[number]["id"];
 export const MAX_TEMAS = 3;
 
 export const tema = (id: string) => TEMAS.find((t) => t.id === id);
+export const busqueda = (id: string) => BUSQUEDAS.find((t) => t.id === id);
 export const dia = (id: string) => DIAS.find((d) => d.id === id);
 
 /** Uruguay es UTC-3 todo el año. */

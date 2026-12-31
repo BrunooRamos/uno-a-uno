@@ -60,6 +60,11 @@ describe("esquemaPerfil", () => {
   });
   it("no acepta temas inventados ni más de tres", () => {
     expect(esquemaPerfil.safeParse({ ...base, busco: ["otra"] }).success).toBe(false);
+    // Lo genérico se busca, pero no se ofrece.
+    for (const id of ["red", "no-se"]) {
+      expect(esquemaPerfil.safeParse({ ...base, busco: [id] }).success).toBe(true);
+      expect(esquemaPerfil.safeParse({ ...base, ofrezco: [id] }).success).toBe(false);
+    }
     expect(esquemaPerfil.safeParse({ ...base, busco: ["consejo", "equipo", "socios", "clientes"] }).success).toBe(false);
   });
 });
@@ -67,7 +72,7 @@ describe("esquemaPerfil", () => {
 describe("coincidencia", () => {
   it("cruza lo que uno busca con lo que el otro ofrece", () => {
     const r = coincidencia({ busco: ["inversion"], ofrezco: ["ia"] }, { busco: ["ia", "legal"], ofrezco: ["inversion"] });
-    expect(r).toEqual({ teSirve: ["inversion"], leServis: ["ia"], puntos: 4 });
+    expect(r).toEqual({ teSirve: ["inversion"], leServis: ["ia"], red: false, puntos: 4 });
   });
   it("buscar lo mismo no es coincidir", () => {
     expect(coincidencia({ busco: ["ia"], ofrezco: [] }, { busco: ["ia"], ofrezco: [] }).puntos).toBe(0);

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { abrirAgenda, agendaDe, cambiarHorario, cerrarAgenda, reservar } from "@/lib/agendas";
 import { lista } from "@/lib/coincidencias";
+import { conocer } from "@/lib/conocidos";
 import { agenda } from "@/lib/eventos";
 import { calendarioConGoogle, devolverPermiso, entradaConGoogle } from "@/lib/google";
 import { desinvitar, invitacionesActivas, invitar, reinvitar } from "@/lib/invitaciones";
@@ -124,6 +125,14 @@ export async function pensarIr(id: string, va: boolean): Promise<void> {
   const evento = (await agenda()).find((e) => e.id === id);
   if (!evento) return;
   await marcarEvento(yo.id, evento, va === true);
+  alDia();
+}
+
+/** «Nos conocemos». Con eso, quien marca se ofrece a presentar a esa persona. */
+export async function marcarConocida(id: string, si: boolean): Promise<void> {
+  const yo = await exigirPersona();
+  if (!z.uuid().safeParse(id).success) return;
+  await conocer(yo.id, id, si === true);
   alDia();
 }
 
