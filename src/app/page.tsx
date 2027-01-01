@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Cielo } from "@/componentes/cielo";
+import { Logo } from "@/componentes/logo";
 import { Prismas } from "@/componentes/prismas";
 import { conteo } from "@/lib/personas";
 import { fechaBorrado } from "@/lib/evento";
@@ -15,7 +16,7 @@ export default function Inicio({ searchParams }: PageProps<"/">) {
     <main className="inicio">
       <Cielo />
       <section className="portada">
-        <p className="marca">Uno a uno</p>
+        <p className="marca"><Logo /></p>
         <h1>Con quién hablar en Punta Tech</h1>
         <p className="bajada">Contá qué buscás y qué ofrecés, y armá tus reuniones del 6 al 12 de enero.</p>
         <Suspense fallback={<span className="boton" aria-hidden="true">&nbsp;</span>}>

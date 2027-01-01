@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Logo } from "@/componentes/logo";
 import { fechaBorrado } from "@/lib/evento";
 
 export const metadata: Metadata = { title: "Privacidad", description: "Qué datos usa Uno a uno, para qué, quién los ve y cómo se borran." };
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Privacidad", description: "Qué dato
 export default function Privacidad() {
   return (
     <main className="privacidad">
-      <p className="marca"><Link href="/">Uno a uno</Link></p>
+      <p className="marca"><Link href="/"><Logo /></Link></p>
       <h1>Privacidad</h1>
       <p>Uno a uno es una página para que la gente del grupo de WhatsApp de Punta Tech se encuentre del 6 al 12 de enero de 2027. La hace Bruno Ramos para el grupo, y es quien guarda los datos.</p>
 
