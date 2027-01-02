@@ -25,20 +25,22 @@ Para mostrarla, `pnpm tour` y abrir `http://127.0.0.1:3010/tour`: es la app con 
 
 ## Quién entra y quién ve qué
 
-- **Entrar:** con el link del grupo, que lleva el código. No hay contraseñas.
+- **Entrar:** con el link del grupo, que lleva el código, o con el link personal `/con/…` de alguien que ya está. Quien no tiene ninguno ve un link para pedir el código por WhatsApp, si está cargado `TEAM_WHATSAPP`. No hay contraseñas.
 - **La primera vez:** antes de cargar datos pasa por `/como-funciona`, tres pantallas que cuentan para qué es, qué se pide y quién lo ve. Después queda el link en «Yo».
 - **Volver a entrar:** con Google, o con el link privado de cada persona. En la base solo queda la huella (sha256) del link, así que nadie puede leerlo.
 - **Ver a los demás:** solo quien cargó sus datos.
 - **WhatsApp:** cada persona elige si lo ve todo el grupo o solo quien tenga una reunión confirmada con ella. La lista nunca trae números.
-- **Mail:** es opcional y no lo ve nadie más. Se usa para mandar las reuniones confirmadas al calendario y, si la persona lo aceptó, para que Bruno le escriba después.
+- **Mail:** es opcional y no lo ve nadie más. Se usa para avisar de las propuestas, para mandar las reuniones confirmadas al calendario y, si la persona lo aceptó, para que Bruno le escriba después.
 - **Supabase:** la API pública no puede leer ni escribir nada (RLS sin políticas y sin permisos). Solo se conecta el servidor.
 
 ## Juntarse con alguien
 
 En la página de cada persona, lo primero es **WhatsApp**, con un saludo ya escrito: por qué le escribís, el evento donde se cruzan y, si la tenés abierta, el link a tu agenda. Lo arma `src/lib/saludo.ts`. Debajo hay una de estas dos:
 
-- **Proponer una reunión:** día, hora y, si se quiere, lugar. La otra persona acepta o no. La propuesta no manda notificación: el aviso sale por WhatsApp.
+- **Proponer una reunión:** día, hora y, si se quiere, lugar. La otra persona acepta o no. Le llega un mail si dejó el suyo y están activos los avisos. Si no, el aviso sale por WhatsApp.
 - **Reservar 15 minutos:** aparece si esa persona abrió su agenda. Solo muestra los horarios libres de las dos y queda confirmada al momento. Hay que decir para qué.
+
+En los dos casos, si la otra persona marcó que piensa ir a un evento, se puede elegir verse ahí: completa el día, la hora y el lugar. Aparecen los de los días en que están las dos y cuya hora sea una de las que se ofrecen; primero, los que marcaron ambas.
 
 ### Que te presenten
 
@@ -51,9 +53,17 @@ La agenda se abre al registrarse con Google, o después en Reuniones, con un hor
 - **Con Google Calendar:** la app le pregunta a Google qué horarios están ocupados, y nunca recibe con qué. El permiso queda guardado cifrado, porque hay que volver a preguntar cada vez que alguien reserva. Se devuelve a Google al cerrar la agenda, al borrar los datos y en el borrado final.
 - **Sin Google:** cuenta solo las reuniones hechas en la app.
 
-Cada persona puede tener hasta 10 reservas por delante hechas por ella (`MAX_RESERVAS`), para que nadie se lleve todos los lugares. Si Google no responde o le quitaron el permiso, se propone en vez de reservar.
+Cada persona puede reservar con hasta 10 personas distintas (`MAX_RESERVAS`), para que nadie se lleve todos los lugares. Las reservas que cancela también cuentan, y una reunión que ya pasó deja de contar. Al llegar al tope, se propone en vez de reservar. El tope es por perfil: frena el abuso casual, no a quien se registre varias veces. Si Google no responde o le quitaron el permiso, se propone en vez de reservar.
 
-El link `https://EL-SITIO/con/…` lleva derecho a los horarios de esa persona. Solo sirve a quien ya es del grupo: a los demás no les dice de quién es ni los deja entrar.
+El link `https://EL-SITIO/con/…` lleva derecho a los horarios de esa persona. Si quien lo abre todavía no está, lo deja registrarse y después lo lleva ahí. No le dice de quién es hasta que carga sus datos.
+
+## La portada
+
+**Los temas.** Llevan número solo los que tienen tres ofertas o más (`MIN_OFFERS`, en `src/lib/landing.ts`). De los demás, la portada pide gente para el más buscado. El botón para pasar el link incluye el código, así que lo ve solo quien ya podía entrar.
+
+**Las personas que dan media hora.** Cada visitante elige una, carga sus datos y escribe una pregunta, que sale por su propio WhatsApp al número de `TEAM_WHATSAPP`. La app no guarda la pregunta ni avisa a nadie: pasarle las preguntas a cada persona y contestar se hace a mano.
+
+Se cargan en la variable `HOSTS` (el formato está en `.env.example`) y no en el código, porque el repositorio es público. Solo va quien aceptó por escrito y aprobó su texto. La sección aparece con tres personas o más y se esconde sola el martes 5 a las 22:00 (`src/lib/hosts.ts`). Si `HOSTS` está mal escrita, no aparece y el error queda en los registros del servidor. En Vercel, después de cambiar una variable hay que volver a publicar.
 
 ## Las reuniones en el calendario
 
@@ -64,10 +74,18 @@ Las invitaciones salen del calendario «Uno a uno» de una cuenta de Google. La 
 Para conectar la cuenta, una sola vez:
 
 1. En Google Cloud, con esa cuenta, abrir `console.cloud.google.com/auth/overview/personal` y crear una credencial **Desktop app**. El modo personal es importante: en los otros el permiso vence a los siete días o pide verificación.
-2. Activar *Google Calendar API* en ese proyecto.
-3. `pnpm conectar-calendario ~/Downloads/client_secret_….json`, abrir el link que imprime y aceptar.
+2. Activar *Google Calendar API* y *Gmail API* en ese proyecto.
+3. `pnpm conectar-calendario ~/Downloads/client_secret_….json`, abrir el link que imprime y aceptar los dos permisos.
 
-Quedan cuatro variables `GOOGLE_…` en `.env.local`, que también van en Vercel. Sin ellas la app anda igual, pero no pide el mail. Si Google falla, la reunión se confirma igual y el error queda en los registros del servidor.
+Quedan cinco variables `GOOGLE_…` en `.env.local`, que también van en Vercel. Sin ellas la app anda igual, pero no pide el mail. Si Google falla, la reunión se confirma igual y el error queda en los registros del servidor.
+
+### Los avisos por mail
+
+`src/lib/notices.ts` manda un mail cuando alguien recibe una propuesta, cuando le dicen que no a la suya y cuando cancelan una que le habían avisado. Las reuniones confirmadas no llevan otro mail, porque ya llega la invitación. Salen por Gmail desde la misma cuenta, con el nombre «Uno a uno», y la dirección de esa cuenta queda a la vista. La app puede mandar mails, no leerlos.
+
+Se prenden con `GOOGLE_MAIL_FROM`. Si la cuenta se conectó antes de que existieran los avisos, su dueño tiene que correr `pnpm conectar-calendario` una vez más, con la misma cuenta y con las cuatro variables de antes en `.env.local` (sin `GOOGLE_CALENDAR_ID` crearía otro calendario). Después, en Vercel, cambiar `GOOGLE_REFRESH_TOKEN`, cargar `GOOGLE_MAIL_FROM` y volver a publicar.
+
+Para que nadie moleste, cada persona genera aviso solo con sus primeras 3 propuestas por día a la misma persona y sus primeras 30 en total, contando las reservas. Las demás se ven en la app. Gmail corta en unos 500 mails por día: pasado eso no salen, y queda en los registros. Si alguien contesta uno de estos mails, le llega al dueño de la cuenta. Si el dueño cambia la contraseña de la cuenta, Google puede cortar el permiso, también el del calendario, y hay que conectarla de nuevo.
 
 ## Entrar con Google
 
@@ -146,20 +164,25 @@ Ese día, a mano:
 1. En Vercel, *Observability > Schedules*, ver que `limpieza` haya terminado bien.
 2. Borrar el proyecto de Supabase, que se lleva también las copias de seguridad.
 3. Borrar cualquier CSV que se haya bajado.
+4. En la cuenta de Google que manda los avisos, borrar los avisos enviados, las respuestas y los rebotes, y después vaciar la papelera. Se encuentran buscando `"Te llega porque dejaste tu mail en Uno a uno"`, y los rebotes con `from:mailer-daemon`.
+5. Borrar los mensajes que llegaron a `TEAM_WHATSAPP` y la variable `HOSTS`.
 
 ## Dónde está cada cosa
 
 - `src/lib/evento.ts`: fechas, horarios y temas. Para otra edición se cambia ahí.
 - `src/app/globals.css`: colores y estilos. Cada tema tiene un color y las caras de su columna (`data-tinta`).
-- `src/componentes/prismas.tsx`: las columnas. En la portada y en Gente, la altura es cuánta gente ofrece cada tema. En una persona, cuánto tienen para darse.
+- `src/componentes/prismas.tsx`: las columnas. En la portada y en Gente, la altura es cuánta gente ofrece cada tema; en la portada, solo desde tres ofertas. En una persona, cuánto tienen para darse.
 - `propuestas/`: las maquetas con las que se eligió el diseño. No se publican (`.vercelignore`).
 - `src/app/(grupo)/como-funciona/pasos.tsx`: los textos de la bienvenida. Si cambia qué se guarda o quién lo ve, se cambia ahí y en `src/app/privacidad/`.
 - `src/lib/coincidencias.ts`: cómo se ordena la gente.
 - `src/lib/agenda.ts` y `src/lib/eventos.ts`: cómo se lee la agenda y cada cuánto.
 - `src/lib/reuniones.ts`: reglas de las reuniones.
 - `src/lib/agendas.ts`: las agendas abiertas, qué horarios quedan libres y las reservas.
+- `src/lib/hosts.ts` y `src/app/hosts.tsx`: las personas que dan media hora.
+- `src/lib/landing.ts`: qué temas muestran número en la portada.
 - `src/lib/saludo.ts`: el mensaje de WhatsApp.
 - `src/lib/luma.ts`: cómo se lee el link personal de Luma.
 - `src/lib/google.ts` y `src/app/entrar/google/`: entrar con Google y traer los eventos del calendario.
 - `src/lib/limpieza.ts`: el borrado de todo, 30 días después.
+- `src/lib/notices.ts`: los avisos por mail.
 - `src/lib/invitaciones.ts`: lo que se le pide a Google Calendar.

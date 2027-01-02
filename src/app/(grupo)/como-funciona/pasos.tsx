@@ -7,7 +7,7 @@ import { Par } from "@/componentes/prismas";
 import { fechaBorrado } from "@/lib/evento";
 
 /** Tres pantallas: para qué es, qué se pide y quién lo ve. El paso va en la dirección, así «atrás» vuelve de a uno. */
-export function Pasos({ sigue, conCorreo }: { sigue: { href: string; texto: string }; conCorreo: boolean }) {
+export function Pasos({ sigue, conCorreo, conAvisos }: { sigue: { href: string; texto: string }; conCorreo: boolean; conAvisos: boolean }) {
   const pasos: { titulo: string; cuerpo: ReactNode }[] = [
     {
       titulo: "Para qué es esto",
@@ -29,7 +29,7 @@ export function Pasos({ sigue, conCorreo }: { sigue: { href: string; texto: stri
             <div><dt>Qué días estás y a qué eventos vas</dt><dd>Para saber cuándo y dónde se pueden cruzar.</dd></div>
             <div><dt>A quién ya conocés, si querés</dt><dd>Lo marcás después. Así alguien en común te puede presentar.</dd></div>
             <div><dt>Tu WhatsApp</dt><dd>Para coordinar. Vos elegís quién lo ve.</dd></div>
-            {conCorreo && <div><dt>Tu mail, si querés</dt><dd>Para que las reuniones te lleguen al calendario.</dd></div>}
+            {conCorreo && <div><dt>Tu mail, si querés</dt><dd>{conAvisos ? "Para avisarte cuando te proponen una reunión, y que las confirmadas te lleguen al calendario." : "Para que las reuniones te lleguen al calendario."}</dd></div>}
           </dl>
           <p>Si entrás con Google, tomamos tu nombre y tu mail. Si además conectaste tu calendario, vemos qué horarios tenés ocupados, nunca con qué, para que te reserven solo cuando podés.</p>
         </>
@@ -40,7 +40,7 @@ export function Pasos({ sigue, conCorreo }: { sigue: { href: string; texto: stri
       cuerpo: (
         <>
           <dl>
-            <div><dt>La gente que también cargó los suyos</dt><dd>Nadie más del grupo. Tu mail no lo ven.</dd></div>
+            <div><dt>La gente que también cargó los suyos</dt><dd>Entra gente del grupo de Punta Tech y gente que invitó alguien de acá. Nadie más. Tu mail no lo ven.</dd></div>
             <div><dt>Bruno Ramos, que hace esta página</dt><dd>Guarda los datos para el grupo. No los vende ni los usa para publicidad.</dd></div>
             <div><dt>El {fechaBorrado()} se borra todo</dt><dd>Si querés borrar lo tuyo antes, lo hacés desde «Yo».</dd></div>
           </dl>

@@ -56,7 +56,7 @@ function Tintas({ nombre, elegidos, cambiar }: { nombre: "busco" | "ofrezco"; el
  * La primera vez va de a una pregunta por pantalla. Para editar, todo junto.
  * `conAgenda` cuando conectó su calendario al entrar: se le pregunta si le pueden reservar. Después eso se cambia en Reuniones.
  */
-export function Alta({ inicial, previo, conCorreo, conAgenda = false }: { inicial: Datos | null; previo?: Pick<Datos, "nombre" | "correo"> | null; conCorreo: boolean; conAgenda?: boolean }) {
+export function Alta({ inicial, previo, conCorreo, conAvisos, conAgenda = false }: { inicial: Datos | null; previo?: Pick<Datos, "nombre" | "correo"> | null; conCorreo: boolean; conAvisos: boolean; conAgenda?: boolean }) {
   const { estado, enviando, formulario } = useFormulario(guardarPerfil);
   const [busco, setBusco] = useState(inicial?.busco ?? []);
   const [ofrezco, setOfrezco] = useState(inicial?.ofrezco ?? []);
@@ -172,12 +172,12 @@ export function Alta({ inicial, previo, conCorreo, conAgenda = false }: { inicia
         </label>
         <label className="decision">
           <input type="radio" name="contacto" value="aceptar" defaultChecked={inicial?.contacto === "aceptar"} />
-          <span><strong>Solo con quien acepte reunirme</strong> Entrá cada tanto a Reuniones, que no mandamos avisos.</span>
+          <span><strong>Solo con quien acepte reunirme</strong> {conAvisos ? "Dejá tu mail, así te avisamos cuando te proponen algo." : "Entrá cada tanto a Reuniones, que no mandamos avisos."}</span>
         </label>
         {errores.contacto && <p className="error">{errores.contacto}</p>}
       </fieldset>
       {conCorreo && (
-        <Campo id="correo" etiqueta="Tu mail (opcional)" ayuda="Para que las reuniones confirmadas te lleguen al calendario. La otra gente no lo ve." error={errores.correo}>
+        <Campo id="correo" etiqueta="Tu mail (opcional)" ayuda={`${conAvisos ? "Te avisamos cuando te proponen una reunión, y las confirmadas te llegan al calendario." : "Para que las reuniones confirmadas te lleguen al calendario."} La otra gente no lo ve.`} error={errores.correo}>
           {(p) => <input {...p} type="email" defaultValue={inicial?.correo ?? previo?.correo} autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} placeholder="ana@empresa.com" />}
         </Campo>
       )}

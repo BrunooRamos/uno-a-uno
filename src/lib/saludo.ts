@@ -14,7 +14,7 @@ export function saludo(yo: string, otra: string, c: Coincidencia, { evento, link
   ].filter(Boolean);
   if (c.red && motivos.length === 0) motivos.push("los dos queremos ampliar la red");
   return [
-    `Hola ${primerNombre(otra)}, soy ${yo}, del grupo de Punta Tech.`,
+    `Hola ${primerNombre(otra)}, soy ${yo} y también voy a Punta Tech.`,
     motivos.length ? `Vi en Uno a uno que ${motivos.join(". También ")}.` : "Te vi en Uno a uno.",
     evento ? `Los dos pensamos ir a ${evento}. ¿Nos vemos ahí?` : "¿Nos juntamos 15 minutos en Punta?",
     link && `Si te sirve, elegí un horario en mi agenda: ${link}`,

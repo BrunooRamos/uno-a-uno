@@ -24,7 +24,7 @@ async function Contenido({ params }: { params: PageProps<"/entrar/[token]">["par
     return (
       <div className="vacio grano">
         <h1>Este link no abre nada</h1>
-        <p>Puede estar cortado, o los datos se borraron. Copialo entero, o entrá con el link del grupo.</p>
+        <p>Puede estar cortado, o los datos se borraron. Copialo entero, o entrá de nuevo con el link que te pasaron.</p>
         <Link href="/" className="boton">Ir al inicio</Link>
       </div>
     );

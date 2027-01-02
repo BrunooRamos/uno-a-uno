@@ -96,19 +96,34 @@ describe("reservar en una agenda abierta", () => {
     const r = await Promise.allSettled([a, b].map((x) => reservar(x, otra, cita(otra.id), ANTES)));
     expect(r.map((x) => x.status).sort()).toEqual(["fulfilled", "rejected"]);
   });
-  it("cada persona puede reservar hasta un tope, y cancelar libera", async () => {
+  it("el tope es por persona distinta: cancelar no lo libera, y cambiar el horario con alguien no suma", async () => {
     const yo = await persona({ dias: ["2027-01-08", "2027-01-09", "2027-01-10"] });
     const lugares = ["2027-01-08", "2027-01-09", "2027-01-10"].flatMap((dia) => ["10:00", "10:30", "11:00", "11:30"].map((hora) => ({ dia, hora })));
     const ids = [];
+    const conQuien: Persona[] = [];
     for (const [i, l] of lugares.entries()) {
       const otra = await conAgenda(await persona({ dias: ["2027-01-08", "2027-01-09", "2027-01-10"] }));
       const va = reservar(yo, otra, cita(otra.id, l.hora, { dia: l.dia }), ANTES);
+      conQuien.push(otra);
       if (i < MAX_RESERVAS) ids.push(await va);
-      else await expect(va).rejects.toThrow(`Ya reservaste ${MAX_RESERVAS}`);
+      else await expect(va).rejects.toThrow(`Ya reservaste con ${MAX_RESERVAS}`);
     }
     await cancelar(yo.id, ids[0]);
     const otra = await conAgenda(await persona());
-    await expect(reservar(yo, otra, cita(otra.id), ANTES)).resolves.toBeTruthy();
+    await expect(reservar(yo, otra, cita(otra.id), ANTES)).rejects.toThrow("contando las que cancelaste");
+    await expect(reservar(yo, conQuien[0], cita(conQuien[0].id, "11:30", { dia: "2027-01-10" }), ANTES)).resolves.toBeTruthy();
+  });
+  it("si cancela la otra persona, el lugar vuelve", async () => {
+    const yo = await persona({ dias: ["2027-01-08", "2027-01-09", "2027-01-10"] });
+    const lugares = ["2027-01-08", "2027-01-09", "2027-01-10"].flatMap((dia) => ["10:00", "10:30", "11:00", "11:30"].map((hora) => ({ dia, hora }))).slice(0, MAX_RESERVAS);
+    let ultima = { id: "", otra: yo };
+    for (const l of lugares) {
+      const otra = await conAgenda(await persona({ dias: [l.dia as "2027-01-08"] }));
+      ultima = { id: await reservar(yo, otra, cita(otra.id, l.hora, { dia: l.dia }), ANTES), otra };
+    }
+    await cancelar(ultima.otra.id, ultima.id);
+    const otra = await conAgenda(await persona({ dias: ["2027-01-10"] }));
+    await expect(reservar(yo, otra, cita(otra.id, "11:30", { dia: "2027-01-10" }), ANTES)).resolves.toBeTruthy();
   });
   it("proponer sigue igual, aunque la agenda esté abierta", async () => {
     const [yo, otra] = [await persona(), await conAgenda(await persona())];
@@ -208,9 +223,9 @@ describe("lo que se escribe", () => {
   });
   it("el primer mensaje dice por qué conviene hablar", () => {
     const c = { teSirve: ["inversion"], leServis: ["producto"], red: true, puntos: 4.5 };
-    expect(saludo("Ana Paz", "Lola Mar", c)).toBe("Hola Lola, soy Ana Paz, del grupo de Punta Tech. Vi en Uno a uno que invertís, y yo busco inversión. También buscás quien construya, y yo construyo producto. ¿Nos juntamos 15 minutos en Punta?");
+    expect(saludo("Ana Paz", "Lola Mar", c)).toBe("Hola Lola, soy Ana Paz y también voy a Punta Tech. Vi en Uno a uno que invertís, y yo busco inversión. También buscás quien construya, y yo construyo producto. ¿Nos juntamos 15 minutos en Punta?");
     expect(saludo("Ana Paz", "Lola Mar", { teSirve: [], leServis: [], red: false, puntos: 0 }, { evento: "AI Salon", link: "https://x.test/con/1" }))
-      .toBe("Hola Lola, soy Ana Paz, del grupo de Punta Tech. Te vi en Uno a uno. Los dos pensamos ir a AI Salon. ¿Nos vemos ahí? Si te sirve, elegí un horario en mi agenda: https://x.test/con/1");
+      .toBe("Hola Lola, soy Ana Paz y también voy a Punta Tech. Te vi en Uno a uno. Los dos pensamos ir a AI Salon. ¿Nos vemos ahí? Si te sirve, elegí un horario en mi agenda: https://x.test/con/1");
     // La red es genérica: solo se dice si no hay otro motivo.
     expect(saludo("Ana Paz", "Lola Mar", { teSirve: [], leServis: [], red: true, puntos: 0.5 })).toContain("Vi en Uno a uno que los dos queremos ampliar la red.");
   });

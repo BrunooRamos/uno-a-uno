@@ -32,8 +32,8 @@ function mensaje(r: ReunionVista, yo: string, sitio: string): string {
   const hola = `Hola ${primerNombre(r.otra.nombre)}, soy ${yo}`;
   const lugar = r.lugar === A_COORDINAR ? "" : `: ${r.lugar}`;
   const donde = lugar ? "" : " ¿Dónde te queda bien?";
-  if (r.estado !== "aceptada") return `${hola}, del grupo de Punta Tech. Te propuse juntarnos ${cuando(r)}${lugar}. Respondeme acá: ${sitio}/reuniones`;
-  if (r.directa && r.mia) return `${hola}, del grupo de Punta Tech. Te reservé ${DURACION_MIN} minutos en Uno a uno, ${cuando(r)}${lugar}. Es por esto: «${r.nota}».${donde}`;
+  if (r.estado !== "aceptada") return `${hola} y también voy a Punta Tech. Te propuse juntarnos ${cuando(r)}${lugar}. Respondeme acá: ${sitio}/reuniones`;
+  if (r.directa && r.mia) return `${hola} y también voy a Punta Tech. Te reservé ${DURACION_MIN} minutos en Uno a uno, ${cuando(r)}${lugar}. Es por esto: «${r.nota}».${donde}`;
   return `${hola}. Nos vemos ${cuando(r)}${lugar}.${donde}`;
 }
 
@@ -48,8 +48,8 @@ function Nueva({ r, yo, sitio }: { r: ReunionVista; yo: Persona; sitio: string }
   const nombre = primerNombre(r.otra.nombre);
   return (
     <aside className="guardar" role="status">
-      <p>{r.estado === "aceptada" ? `Listo, te juntás con ${nombre} ${cuando(r)}.` : `Le propusiste a ${nombre} juntarse ${cuando(r)}.`}</p>
-      {r.otra.whatsapp && <a target="_blank" rel="noreferrer" href={linkWhatsapp(r.otra.whatsapp, mensaje(r, yo.nombre, sitio))}>{r.estado === "aceptada" ? "Mandale un hola por WhatsApp" : "Avisale por WhatsApp"}</a>}
+      <p>{r.estado === "aceptada" ? `Listo, te juntás con ${nombre} ${cuando(r)}.` : `Le propusiste a ${nombre} juntarse ${cuando(r)}.${r.invitacion.suya ? " Le avisamos por mail." : ""}`}</p>
+      {r.otra.whatsapp && <a target="_blank" rel="noreferrer" href={linkWhatsapp(r.otra.whatsapp, mensaje(r, yo.nombre, sitio))}>{r.estado === "aceptada" ? "Mandale un hola por WhatsApp" : r.invitacion.suya ? "Escribile también por WhatsApp" : "Avisale por WhatsApp"}</a>}
     </aside>
   );
 }
@@ -147,7 +147,7 @@ function Acciones({ r, yo, sitio, pasadas }: Datos & { r: ReunionVista }) {
           {r.estado === "aceptada" ? "Escribirle" : "Avisarle por WhatsApp"}
         </a>
       ) : (
-        <p className="ayuda">{nombre} la ve la próxima vez que entre.</p>
+        <p className="ayuda">{r.estado === "pendiente" && r.invitacion.suya ? `Le avisamos a ${nombre} por mail.` : `${nombre} la ve la próxima vez que entre.`}</p>
       )}
       {!pasadas && (
         <div className="enlaces">

@@ -12,18 +12,18 @@ import { confirmadas, type Cita } from "./reuniones";
  */
 type Cuenta = { cliente: string; secreto: string; permiso: string; calendario: string };
 
-function cuenta(): Cuenta | null {
+export function cuenta(): Cuenta | null {
   const { GOOGLE_CLIENT_ID: cliente, GOOGLE_CLIENT_SECRET: secreto, GOOGLE_REFRESH_TOKEN: permiso, GOOGLE_CALENDAR_ID: calendario } = process.env;
   return cliente && secreto && permiso && calendario ? { cliente, secreto, permiso, calendario } : null;
 }
 export const invitacionesActivas = () => cuenta() !== null;
 
 /** Cuánto puede hacer esperar Google a quien tocó el botón, sumando todos los pedidos. */
-const PACIENCIA_MS = 7_000;
+export const PACIENCIA_MS = 7_000;
 
 let acceso: { token: string; vence: number } | undefined;
 
-async function token(c: Cuenta, signal: AbortSignal): Promise<string> {
+export async function token(c: Cuenta, signal: AbortSignal): Promise<string> {
   if (acceso && acceso.vence > Date.now()) return acceso.token;
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -53,7 +53,7 @@ async function pedir(c: Cuenta, signal: AbortSignal, method: "GET" | "POST" | "P
 const idEvento = (reunionId: string) => reunionId.replaceAll("-", "");
 
 /** Google muestra la descripción como HTML, y la nota la escribe cualquiera. */
-const plano = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const plano = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function evento(r: Reunion, de: Persona, para: Persona, invitadas: Invitada[], sitio: string) {
   const desde = inicio(r.dia, r.hora);

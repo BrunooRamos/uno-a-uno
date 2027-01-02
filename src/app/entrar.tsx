@@ -4,9 +4,9 @@ import { BotonGoogle } from "@/componentes/google";
 import { useFormulario } from "@/componentes/use-formulario";
 import { entrar } from "./acciones";
 
-export function Entrar({ codigo, google, calendario, aviso }: { codigo: string; google: boolean; calendario: boolean; aviso?: string }) {
+export function Entrar({ codigo, google, calendario, access, askForCode, aviso }: { codigo: string; google: boolean; calendario: boolean; access: boolean; askForCode: string | null; aviso?: string }) {
   const { estado, enviando, formulario } = useFormulario(entrar);
-  const pedir = !codigo || Boolean(estado.error);
+  const pedir = (!codigo && !access) || Boolean(estado.error);
   return (
     <form {...formulario} className="entrar">
       {aviso && !estado.error && <p className="aviso" role="alert">{aviso}</p>}
@@ -16,6 +16,7 @@ export function Entrar({ codigo, google, calendario, aviso }: { codigo: string; 
           <input id="codigo" name="codigo" required defaultValue={codigo} autoComplete="off" autoCapitalize="none" spellCheck={false}
             aria-describedby={estado.error ? "codigo-error" : undefined} aria-invalid={estado.error ? true : undefined} />
           {estado.error && <p className="error" id="codigo-error" role="alert">{estado.error}</p>}
+          {askForCode && <p className="ayuda">¿No tenés código? <a target="_blank" rel="noreferrer" href={askForCode}>Pedilo por WhatsApp</a></p>}
         </div>
       ) : (
         <input type="hidden" name="codigo" value={codigo} />

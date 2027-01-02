@@ -11,6 +11,7 @@ import { calendarioConGoogle, devolverPermiso, entradaConGoogle } from "@/lib/go
 import { desinvitar, invitacionesActivas, invitar, reinvitar } from "@/lib/invitaciones";
 import { eventosDeLuma } from "@/lib/luma";
 import { actualizarPersona, borrarPersona, crearPersona, GoogleRepetido, marcarEvento, personaPorToken, verPersona, WhatsappRepetido } from "@/lib/personas";
+import { notify } from "@/lib/notices";
 import { cancelar, confirmadas, NoSePuede, proponer, responder } from "@/lib/reuniones";
 import {
   abrirSesion,
@@ -41,9 +42,10 @@ export async function entrar(_: Estado, fd: FormData): Promise<Estado> {
   const google = fd.get("con") === "google" && entradaConGoogle();
   // Sin código, con Google solo entra quien ya tiene sus datos cargados (ver entrar/google/route.ts).
   if (google && !cadena(fd, "codigo").trim()) redirect(await irAGoogle("entrar"));
-  const resultado = await darAcceso(cadena(fd, "codigo"));
+  // Whoever came through a personal link already has access and no code to type.
+  const resultado = (await tieneAcceso()) ? "ok" : await darAcceso(cadena(fd, "codigo"));
   if (resultado === "sin-configurar") return { error: "Todavía no está abierto. Avisale a quien compartió el link." };
-  if (resultado === "incorrecto") return { error: "Ese código no es. Copialo del mensaje fijado en el grupo." };
+  if (resultado === "incorrecto") return { error: "Ese código no es. Copialo tal como te lo pasaron." };
   if (google) redirect(await irAGoogle("entrar"));
   const anterior = await cuentaDeGoogle();
   if (anterior?.permiso) await devolverPermiso(anterior.permiso);
@@ -64,7 +66,7 @@ export async function traerDeGoogle(): Promise<void> {
 
 export async function guardarPerfil(_: Estado, fd: FormData): Promise<Estado> {
   const yo = await personaActual();
-  if (!yo && !(await tieneAcceso())) return { error: "Entrá de nuevo con el link del grupo para crear tu perfil." };
+  if (!yo && !(await tieneAcceso())) return { error: "Entrá de nuevo con el link que te pasaron para crear tu perfil." };
 
   const datos = esquemaPerfil.safeParse({
     nombre: cadena(fd, "nombre"),
@@ -196,7 +198,10 @@ export async function proponerReunion(_: Estado, fd: FormData): Promise<Estado> 
       if (!otra) throw new NoSePuede("Esa persona ya no está en el directorio.");
       id = await reservar(yo, otra.persona, datos.data);
       await invitar(id, await origen());
-    } else id = await proponer(yo.id, datos.data);
+    } else {
+      id = await proponer(yo.id, datos.data);
+      await notify("proposed", id, await origen());
+    }
   } catch (e) {
     if (!(e instanceof NoSePuede)) throw e;
     // Si le ganaron el horario o cerró la agenda, el formulario se actualiza con lo que queda.
@@ -242,9 +247,11 @@ export async function moverReunion(_: Estado, fd: FormData): Promise<Estado> {
     if (que === "cancelar") {
       const cita = await cancelar(yo.id, id);
       if (cita) await desinvitar([cita]);
+      else await notify("withdrawn", id, await origen());
     } else {
       await responder(yo.id, id, que === "aceptar");
       if (que === "aceptar") await invitar(id, await origen());
+      else await notify("declined", id, await origen());
     }
   } catch (e) {
     if (e instanceof NoSePuede) return { error: e.message };

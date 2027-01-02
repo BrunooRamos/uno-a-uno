@@ -24,7 +24,7 @@ export const personas = pgTable("personas", {
   whatsapp: text("whatsapp").notNull().unique("personas_whatsapp_unico"),
   /** directo: lo ve cualquier miembro. aceptar: solo con quien tenga una reunión confirmada. */
   contacto: text("contacto", { enum: ["directo", "aceptar"] }).notNull(),
-  /** Opcional. Solo para mandarle a su calendario las reuniones confirmadas. No lo ve nadie más. */
+  /** Opcional. Para avisarle de las propuestas y mandarle a su calendario las reuniones confirmadas. No lo ve nadie más. */
   correo: text("correo").notNull().default(""),
   /** Aceptó que Bruno le escriba después del evento. Sin esto, la base no se usa para contactarla. */
   novedades: boolean("novedades").notNull().default(false),
@@ -77,7 +77,7 @@ export const reuniones = pgTable(
     directa: boolean("directa").notNull().default(false),
     /** Quién canceló una reunión que ya estaba confirmada, para que la otra persona se entere. */
     canceladaPor: uuid("cancelada_por"),
-    /** A quiénes les mandamos la invitación de Google Calendar (ver lib/invitaciones.ts). */
+    /** A quiénes les mandamos la invitación de Google Calendar (ver lib/invitaciones.ts). Mientras está pendiente, a quién le llegó el aviso por mail (ver lib/notices.ts). */
     invitadas: uuid("invitadas").array().notNull().default([]),
   },
   (t) => [

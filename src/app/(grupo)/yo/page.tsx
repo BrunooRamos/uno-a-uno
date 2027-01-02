@@ -7,6 +7,7 @@ import { BotonGoogle } from "@/componentes/google";
 import { fechaBorrado } from "@/lib/evento";
 import { entradaConGoogle } from "@/lib/google";
 import { invitacionesActivas } from "@/lib/invitaciones";
+import { noticesActive } from "@/lib/notices";
 import { cuentaDeGoogle, origen, personaActual, tieneAcceso, tokenActual } from "@/lib/sesion";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import { borrarPerfil, salir, usarGoogle } from "@/app/acciones";
@@ -27,14 +28,14 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/yo">["sea
   if (!yo) {
     if (!(await tieneAcceso())) redirect("/");
     const cuenta = await cuentaDeGoogle();
-    return <Alta inicial={null} previo={cuenta && { nombre: cuenta.nombre, correo: cuenta.correo }} conAgenda={Boolean(cuenta?.permiso)} conCorreo={invitacionesActivas()} />;
+    return <Alta inicial={null} previo={cuenta && { nombre: cuenta.nombre, correo: cuenta.correo }} conAgenda={Boolean(cuenta?.permiso)} conCorreo={invitacionesActivas()} conAvisos={noticesActive()} />;
   }
   const { google } = await searchParams;
   const link = `${await origen()}/entrar/${await tokenActual()}`;
   return (
     <>
       <Alta
-        conCorreo={invitacionesActivas()}
+        conCorreo={invitacionesActivas()} conAvisos={noticesActive()}
         inicial={{
           nombre: yo.nombre, hace: yo.hace, sabe: yo.sabe, busco: yo.busco, ofrezco: yo.ofrezco, dias: yo.dias, linkedin: yo.linkedin,
           whatsapp: `+${yo.whatsapp}`, correo: yo.correo, contacto: yo.contacto, novedades: yo.novedades,

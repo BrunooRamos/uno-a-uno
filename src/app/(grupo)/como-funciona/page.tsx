@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { invitacionesActivas } from "@/lib/invitaciones";
+import { noticesActive } from "@/lib/notices";
 import { personaActual, tieneAcceso } from "@/lib/sesion";
 import { Pasos } from "./pasos";
 
@@ -21,5 +22,5 @@ async function Contenido() {
     : (await tieneAcceso())
       ? { href: "/yo", texto: "Cargar mis datos" }
       : { href: "/", texto: "Ir al inicio" };
-  return <Pasos sigue={sigue} conCorreo={invitacionesActivas()} />;
+  return <Pasos sigue={sigue} conCorreo={invitacionesActivas()} conAvisos={noticesActive()} />;
 }

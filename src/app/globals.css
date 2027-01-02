@@ -144,6 +144,25 @@ fieldset { border: 0; min-width: 0; }
 .google svg { flex: none; width: 1.35rem; height: 1.35rem; }
 .cuantos { padding-bottom: 1rem; }
 .cuantos p { margin-top: .5rem; font-size: 1.1875rem; }
+.needed { display: grid; gap: .8rem; margin-top: 1rem; }
+.needed p { margin: 0; text-wrap: pretty; }
+.needed .boton { max-width: 24rem; }
+.portada .mas { margin-bottom: .75rem; }
+
+/* The people who give 30 minutes: one block of colour each. */
+.hosts { display: grid; gap: 1.5rem; padding: 2.5rem var(--borde); background: var(--noche); color: var(--papel); scroll-margin-top: 0; }
+.hosts header { display: grid; gap: .8rem; }
+.hosts header p { max-width: 34em; }
+.hosts ul { display: grid; gap: .75rem; }
+.hosts li { display: grid; align-content: start; gap: .5rem; padding: 1.25rem; background: var(--c); color: var(--t); }
+/* Socios is the same blue as the background. */
+.hosts li[data-tinta="socios"] { box-shadow: inset 0 0 0 2px var(--papel); }
+.hosts h3 { font-size: 1.875rem; }
+.hosts li .boton { align-self: end; margin-top: .5rem; }
+.host-question { max-width: calc(42rem + 2 * var(--borde)); padding-block: 1.75rem 2.5rem; }
+.host-question .campos { padding: 0; }
+.host-question > div:first-child { display: grid; gap: .6rem; }
+
 .letra-chica { display: grid; gap: .9rem; padding: 1.25rem var(--borde) 3rem; background: var(--papel); }
 
 /* ---------- campos ---------- */
@@ -403,6 +422,12 @@ li + li > .reunion:not([data-tinta="papel"])::before { content: ""; position: ab
   .cuantos { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; padding-bottom: 2rem; }
   .cuantos h2 { font-size: 4.5rem; }
   .cuantos p { margin: 0; font-size: 2rem; letter-spacing: -.02em; }
+  .cuantos .needed { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1rem; }
+  .needed .boton { width: auto; }
+  .hosts { padding-block: 4rem; gap: 2.5rem; }
+  .hosts h2 { max-width: 14em; font-size: clamp(3rem, 4.6vw, 5rem); }
+  .hosts ul { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+  .hosts li { grid-template-rows: auto auto auto 1fr; padding: 1.75rem; }
   .letra-chica { grid-template-columns: 1fr 1fr; gap: 3rem; padding-block: 1.5rem 5rem; font-size: 1.25rem; }
 
   /* gente: las columnas de un lado, la lista del otro */

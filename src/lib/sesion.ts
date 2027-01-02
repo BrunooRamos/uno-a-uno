@@ -28,12 +28,29 @@ const firma = (codigo: string) => createHmac("sha256", codigo).update("acceso-al
 const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export async function darAcceso(entrada: string): Promise<"ok" | "incorrecto" | "sin-configurar"> {
-  const codigo = codigoGrupo();
-  if (!codigo) return "sin-configurar";
-  // Comparar las firmas y no los textos evita filtrar el largo del código.
-  if (!iguales(firma(entrada.trim().toLowerCase()), firma(codigo))) return "incorrecto";
-  (await cookies()).set(ACCESO, firma(codigo), opciones);
+  if (!codigoGrupo()) return "sin-configurar";
+  if (!isGroupCode(entrada)) return "incorrecto";
+  await grantAccess();
   return "ok";
+}
+
+/** Comparing signatures instead of texts avoids leaking the length of the code. */
+function isGroupCode(input: string): boolean {
+  const code = codigoGrupo();
+  return code !== null && iguales(firma(input.trim().toLowerCase()), firma(code));
+}
+
+/** Lets this browser sign up. Called with the right code, or when someone arrives through a member's personal link. */
+export async function grantAccess(): Promise<void> {
+  const code = codigoGrupo();
+  if (code) (await cookies()).set(ACCESO, firma(code), opciones);
+}
+
+/** The link that lets someone new in, only for whoever could already get in. Null for the rest. */
+export async function inviteLink(typedCode: string): Promise<string | null> {
+  const code = codigoGrupo();
+  if (!code || !(isGroupCode(typedCode) || (await tieneAcceso()) || (await personaActual()))) return null;
+  return `${await origen()}/?${new URLSearchParams({ codigo: code })}`;
 }
 
 export async function tieneAcceso(): Promise<boolean> {
@@ -78,16 +95,19 @@ export async function cerrarPedido(): Promise<Pedido | null> {
 }
 
 const HACIA = "uno_hacia";
-/** Tocó el link de alguien sin haber entrado: se guarda para llevarla ahí cuando entre. */
-export async function guardarHacia(personaId: string): Promise<void> {
-  (await cookies()).set(HACIA, personaId, { ...opciones, maxAge: 60 * 60 * 24 });
+/** Tocó el link de alguien sin haber entrado: se guarda para llevarla ahí cuando entre. Es el id de una persona, el de un host, «reuniones» o «yo». */
+export async function guardarHacia(id: string): Promise<void> {
+  (await cookies()).set(HACIA, id, { ...opciones, maxAge: 60 * 60 * 24 });
 }
 export async function adondeIba(siNo: string): Promise<string> {
   const caja = await cookies();
   const id = caja.get(HACIA)?.value;
   if (!id) return siNo;
   caja.delete(HACIA);
-  return /^[0-9a-f-]{36}$/.test(id) ? `/gente/${id}` : siNo;
+  if (id === "reuniones" || id === "yo") return `/${id}`;
+  if (/^[0-9a-f-]{36}$/.test(id)) return `/gente/${id}`;
+  // If that host closed in the meantime, the page says so.
+  return /^[a-z0-9-]+$/.test(id) ? `/hosts/${id}` : siNo;
 }
 
 /** La cuenta con la que entró, hasta que termine de cargar sus datos. */

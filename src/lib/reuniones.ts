@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { personas, reuniones, type Persona, type Reunion } from "@/db/schema";
 import { inicio, momento } from "./evento";
@@ -7,7 +7,7 @@ import { violaUnico } from "./personas";
 import type { DatosPropuesta } from "./validacion";
 
 const MAX_PENDIENTES = 20;
-/** Reservar es quedarse con un horario de otra persona: con un tope, alcanza para más gente. */
+/** Con cuántas personas distintas se puede tener una reserva. Las que cancela quien reservó también cuentan (ver `proponer`). */
 export const MAX_RESERVAS = 10;
 
 /** Un motivo que se le puede mostrar tal cual a la persona. */
@@ -36,6 +36,21 @@ async function ocupada(tx: Tx, personaId: string, dia: string, hora: string): Pr
   return filas.length > 0;
 }
 
+/**
+ * Whether booking with this person would go over `MAX_RESERVAS`. Booking shows the other person's WhatsApp, so cancelling does not give the place back.
+ * Changing the time with the same person does not add up. It is per profile: signing up again restarts it.
+ */
+export async function atBookingLimit(me: string, other: string, now = new Date(), tx: Pick<Tx, "select"> = getDb()): Promise<boolean> {
+  const [{ n }] = await tx
+    .select({ n: countDistinct(reuniones.paraId) })
+    .from(reuniones)
+    .where(and(
+      eq(reuniones.deId, me), eq(reuniones.directa, true), ne(reuniones.paraId, other),
+      or(and(eq(reuniones.estado, "aceptada"), porVenir(now)), eq(reuniones.canceladaPor, me)),
+    ));
+  return n >= MAX_RESERVAS;
+}
+
 /** Con `directa` queda confirmada: la otra persona tiene la agenda abierta (ver `reservar` en agendas.ts). */
 export async function proponer(yoId: string, d: DatosPropuesta, ahora = new Date(), directa = false): Promise<string> {
   if (yoId === d.para) throw new NoSePuede("No podés proponerte una reunión a vos.");
@@ -55,13 +70,14 @@ export async function proponer(yoId: string, d: DatosPropuesta, ahora = new Date
         .set({ estado: "cancelada" })
         .where(and(eq(reuniones.estado, "pendiente"), participa(yoId), participa(d.para), pasada(ahora)));
 
-      const [{ n }] = await tx
-        .select({ n: count() })
-        .from(reuniones)
-        .where(and(eq(reuniones.deId, yoId), porVenir(ahora), directa ? and(eq(reuniones.estado, "aceptada"), eq(reuniones.directa, true)) : eq(reuniones.estado, "pendiente")));
-      if (directa && n >= MAX_RESERVAS) throw new NoSePuede(`Ya reservaste ${MAX_RESERVAS} reuniones. Cancelá alguna para reservar otra, o escribile por WhatsApp.`);
-      if (!directa && n >= MAX_PENDIENTES) {
-        throw new NoSePuede(`Tenés ${MAX_PENDIENTES} propuestas sin respuesta. Cancelá alguna para mandar otra.`);
+      if (directa) {
+        if (await atBookingLimit(yoId, d.para, ahora, tx)) throw new NoSePuede(`Ya reservaste con ${MAX_RESERVAS} personas, contando las que cancelaste. A esta proponésela.`);
+      } else {
+        const [{ n }] = await tx
+          .select({ n: count() })
+          .from(reuniones)
+          .where(and(eq(reuniones.deId, yoId), porVenir(ahora), eq(reuniones.estado, "pendiente")));
+        if (n >= MAX_PENDIENTES) throw new NoSePuede(`Tenés ${MAX_PENDIENTES} propuestas sin respuesta. Cancelá alguna para mandar otra.`);
       }
 
       const [r] = await tx
@@ -92,7 +108,7 @@ export async function responder(yoId: string, id: string, acepta: boolean, ahora
     }
     await tx
       .update(reuniones)
-      .set({ estado: acepta ? "aceptada" : "rechazada", respondida: ahora })
+      .set({ estado: acepta ? "aceptada" : "rechazada", respondida: ahora, invitadas: [] })
       .where(eq(reuniones.id, id));
   });
 }
@@ -130,7 +146,7 @@ export type ReunionVista = Pick<Reunion, "id" | "dia" | "hora" | "lugar" | "nota
   mia: boolean;
   /** Estaba confirmada y la canceló la otra persona. */
   meCancelaron: boolean;
-  /** A quién le llegó por mail la invitación de calendario. */
+  /** A quién le llegó por mail la invitación de calendario o, si está pendiente, el aviso de la propuesta. */
   invitacion: { mia: boolean; suya: boolean };
   otra: { id: string; nombre: string; hace: string; ofrezco: string[]; whatsapp: string | null };
 };

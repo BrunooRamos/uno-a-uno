@@ -9,7 +9,7 @@ import { lista, queBusca } from "@/lib/coincidencias";
 import { DIAS, inicio, tema } from "@/lib/evento";
 import { agenda } from "@/lib/eventos";
 import { corto, verPersona, type PersonaPublica } from "@/lib/personas";
-import { misReuniones } from "@/lib/reuniones";
+import { atBookingLimit, misReuniones } from "@/lib/reuniones";
 import { pedirIntro, saludo } from "@/lib/saludo";
 import { exigirPersona, origen } from "@/lib/sesion";
 import { linkWhatsapp, primerNombre } from "@/lib/whatsapp";
@@ -30,9 +30,10 @@ export default function PaginaPersona({ params }: PageProps<"/gente/[id]">) {
 }
 
 /** Aparte, porque puede tener que preguntarle a Google qué horarios quedan libres. */
-async function Reunirse({ yo, p, comunes, segundo }: { yo: Persona; p: PersonaPublica; comunes: Evento[]; segundo: boolean }) {
-  const { directa, dias } = await libresEntre(yo, p);
-  if (dias.length > 0) return <Juntarse para={p.id} nombre={primerNombre(p.nombre)} dias={dias} comunes={comunes} directa={directa} segundo={segundo} />;
+async function Reunirse({ yo, p, events, segundo }: { yo: Persona; p: PersonaPublica; events: (Evento & { both: boolean })[]; segundo: boolean }) {
+  const [{ directa: open, dias }, full] = await Promise.all([libresEntre(yo, p), atBookingLimit(yo.id, p.id)]);
+  const directa = open && !full;
+  if (dias.length > 0) return <Juntarse para={p.id} nombre={primerNombre(p.nombre)} dias={dias} events={events} directa={directa} segundo={segundo} />;
   return <p>{yo.dias.some((d) => p.dias.includes(d)) ? "No les queda ningún horario libre en común." : "No coinciden en ningún día."} <Link href="/yo">Cambiar mis días</Link></p>;
 }
 
@@ -74,7 +75,7 @@ async function Contenido({ params }: { params: PageProps<"/gente/[id]">["params"
           {otros.length > 0 && <p>También podés pedirle a {otros.slice(0, 3).map((z, i) => <Fragment key={z.id}>{i > 0 && " o a "}<a {...intro(z)}>{z.nombre}</a></Fragment>)}.</p>}
           {!abierta && (
             <Suspense fallback={<span className={whatsapp || puente ? "boton claro" : "boton"} aria-hidden="true">&nbsp;</span>}>
-              <Reunirse yo={yo} p={p} comunes={comunes} segundo={whatsapp !== null || Boolean(puente)} />
+              <Reunirse yo={yo} p={p} events={[...comunes.map((e) => ({ ...e, both: true })), ...eventos.filter((e) => !comunes.includes(e)).map((e) => ({ ...e, both: false }))]} segundo={whatsapp !== null || Boolean(puente)} />
             </Suspense>
           )}
           {!whatsapp && <p>Vas a ver su WhatsApp cuando tengan una reunión confirmada.</p>}

@@ -9,7 +9,9 @@ import type { Dia } from "@/lib/agendas";
 import { dia, DURACION_MIN } from "@/lib/evento";
 
 type Datos = {
-  para: string; nombre: string; dias: Dia[]; comunes: Evento[];
+  para: string; nombre: string; dias: Dia[];
+  /** Where the other person plans to go. `both` when you do too; those come first. */
+  events: (Evento & { both: boolean })[];
   /** La otra persona abrió su agenda: se reserva y queda confirmada. Si no, se propone. */
   directa: boolean;
 };
@@ -35,14 +37,18 @@ export function Juntarse({ segundo, ...datos }: Datos & { segundo: boolean }) {
   );
 }
 
-function Proponer({ para, nombre, dias, comunes, directa }: Datos) {
+/** Someone may have marked half the agenda, and the day and time have to stay in sight. */
+const FIRST_EVENTS = 3;
+
+function Proponer({ para, nombre, dias, events, directa }: Datos) {
   const { estado, enviando, formulario } = useFormulario(proponerReunion);
   const [diaId, setDia] = useState(dias[0].id);
   const [hora, setHora] = useState("");
   const [lugar, setLugar] = useState("");
+  const [allEvents, setAllEvents] = useState(false);
   const elegido = dias.find((d) => d.id === diaId) ?? dias[0];
-  // Un evento al que van los dos resuelve el día, la hora y el lugar.
-  const posibles = comunes.filter((e) => dias.some((d) => d.id === e.dia && d.horas.includes(e.hora)));
+  // Un evento al que va la otra persona resuelve el día, la hora y el lugar.
+  const posibles = events.filter((e) => dias.some((d) => d.id === e.dia && d.horas.includes(e.hora)));
   const campos = estado.campos ?? {};
   return (
     <form {...formulario}>
@@ -52,12 +58,13 @@ function Proponer({ para, nombre, dias, comunes, directa }: Datos) {
       {directa && <input type="hidden" name="directa" value="si" />}
       {posibles.length > 0 && (
         <fieldset className="campo">
-          <legend>Los dos piensan ir</legend>
-          {posibles.map((e) => (
+          <legend>Verse en un evento</legend>
+          {(allEvents ? posibles : posibles.slice(0, FIRST_EVENTS)).map((e) => (
             <button key={e.id} type="button" className="decision" aria-pressed={elegido.id === e.dia && hora === e.hora && lugar === e.nombre.slice(0, 80)} onClick={() => { setDia(e.dia); setHora(e.hora); setLugar(e.nombre.slice(0, 80)); }}>
-              <span><strong>{e.nombre}</strong> {dia(e.dia)?.nombre} {dia(e.dia)?.numero}, {e.hora}</span>
+              <span><strong>{e.nombre}</strong> {dia(e.dia)?.nombre} {dia(e.dia)?.numero}, {e.hora}. {e.both ? "Los dos piensan ir." : `${nombre} piensa ir.`}</span>
             </button>
           ))}
+          {!allEvents && posibles.length > FIRST_EVENTS && <button type="button" className="enlace" onClick={() => setAllEvents(true)}>Ver {posibles.length - FIRST_EVENTS} más</button>}
         </fieldset>
       )}
       <fieldset className="campo">

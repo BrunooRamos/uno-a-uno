@@ -48,7 +48,7 @@ export async function TuAgenda({ yo, sitio }: { yo: Persona; sitio: string }) {
       <div className="campos">
         <div className="campo">
           <h3>Tu link</h3>
-          <p>Pasáselo a quien quieras y elige un horario. Tiene que ser del grupo.</p>
+          <p>Pasáselo a quien quieras y elige un horario. Si todavía no está en Uno a uno, con este link puede entrar y cargar sus datos.</p>
           <p className="link">{link.replace(/^https?:\/\//, "")}</p>
           <Copiar texto={link} siFalla="No se pudo copiar. Mantené apretado el link." />
         </div>

@@ -74,8 +74,9 @@ const app = spawn("node_modules/.bin/next", ["start", "--port", String(APP), "--
   stdio: ["ignore", "inherit", "inherit"],
   env: {
     ...process.env, NODE_OPTIONS: "--import ./tour/google.mjs", DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${BASE}/postgres`, DATABASE_CA: "", CODIGO_GRUPO: CODIGO,
-    GOOGLE_CLIENT_ID: "tour", GOOGLE_CLIENT_SECRET: "tour", GOOGLE_REFRESH_TOKEN: "tour", GOOGLE_CALENDAR_ID: "tour",
+    GOOGLE_CLIENT_ID: "tour", GOOGLE_CLIENT_SECRET: "tour", GOOGLE_REFRESH_TOKEN: "tour", GOOGLE_CALENDAR_ID: "tour", GOOGLE_MAIL_FROM: "uno@prueba.test",
     GOOGLE_ENTRADA_ID: "tour", GOOGLE_ENTRADA_SECRETO: "tour", GOOGLE_LEE_CALENDARIO: "si", CONTACTO: "contacto@prueba.test",
+    TEAM_WHATSAPP: "+598 90 000 998", HOSTS: leer("hosts.json"),
   },
 });
 const cerrar = () => { app.kill(); process.exit(); };

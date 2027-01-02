@@ -31,15 +31,15 @@ export const HORARIO: Horario = { desde: "10:00", hasta: "19:00" };
 
 /**
  * Los colores de cada tema están en globals.css, por `id`. `nombre` es la palabra grande y la de las columnas.
- * `busco` y `ofrezco` son la misma cosa vista de cada lado. El resto arma frases: «invierte, y vos buscás inversión».
+ * `busco` y `ofrezco` son la misma cosa vista de cada lado. El resto arma frases: «invierte, y vos buscás inversión», «Falta gente que invierta».
  */
 export const TEMAS = [
-  { id: "inversion", nombre: "Inversión", busco: "Inversión", ofrezco: "Invierto", hace: "invierte", haces: "invertís", hago: "invierto", algo: "inversión" },
-  { id: "clientes", nombre: "Clientes", busco: "Clientes", ofrezco: "Presento clientes", hace: "presenta clientes", haces: "presentás clientes", hago: "presento clientes", algo: "clientes" },
-  { id: "socios", nombre: "Socios", busco: "Socio o socia", ofrezco: "Me asocio", hace: "se asocia", haces: "te asociás", hago: "me asocio", algo: "un socio o una socia" },
-  { id: "equipo", nombre: "Equipo", busco: "Gente para mi equipo", ofrezco: "Me sumo a un equipo", hace: "se suma a un equipo", haces: "te sumás a un equipo", hago: "me sumo a un equipo", algo: "gente para el equipo" },
-  { id: "producto", nombre: "Producto", busco: "Quien lo construya", ofrezco: "Construyo producto", hace: "construye producto", haces: "construís producto", hago: "construyo producto", algo: "quien construya" },
-  { id: "consejo", nombre: "Consejo", busco: "Consejo", ofrezco: "Comparto know how", hace: "comparte know how", haces: "compartís know how", hago: "comparto know how", algo: "consejo" },
+  { id: "inversion", nombre: "Inversión", busco: "Inversión", ofrezco: "Invierto", hace: "invierte", haces: "invertís", hago: "invierto", missing: "que invierta", algo: "inversión" },
+  { id: "clientes", nombre: "Clientes", busco: "Clientes", ofrezco: "Presento clientes", hace: "presenta clientes", haces: "presentás clientes", hago: "presento clientes", missing: "que presente clientes", algo: "clientes" },
+  { id: "socios", nombre: "Socios", busco: "Socio o socia", ofrezco: "Me asocio", hace: "se asocia", haces: "te asociás", hago: "me asocio", missing: "que quiera asociarse", algo: "un socio o una socia" },
+  { id: "equipo", nombre: "Equipo", busco: "Gente para mi equipo", ofrezco: "Me sumo a un equipo", hace: "se suma a un equipo", haces: "te sumás a un equipo", hago: "me sumo a un equipo", missing: "que quiera sumarse a un equipo", algo: "gente para el equipo" },
+  { id: "producto", nombre: "Producto", busco: "Quien lo construya", ofrezco: "Construyo producto", hace: "construye producto", haces: "construís producto", hago: "construyo producto", missing: "que construya producto", algo: "quien construya" },
+  { id: "consejo", nombre: "Consejo", busco: "Consejo", ofrezco: "Comparto know how", hace: "comparte know how", haces: "compartís know how", hago: "comparto know how", missing: "que comparta know how", algo: "consejo" },
 ] as const;
 
 /**

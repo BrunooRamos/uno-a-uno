@@ -38,6 +38,7 @@ globalThis.fetch = async (pedido, o = {}) => {
     return Response.json({ calendars: { primary: { busy: [rato("08", "12:00", "13:00"), rato("08", "17:00", "20:00"), rato("09", "10:00", "11:30"), rato("10", "13:00", "16:00")] } } });
   }
   if (url.pathname.endsWith("/calendars/primary/events")) return Response.json({ items: suCalendario() });
+  if (url.host === "gmail.googleapis.com") return Response.json({ id: "tour" });
   const id = url.pathname.split("/events/")[1];
   if (o.method === "POST") {
     const e = JSON.parse(o.body);
